@@ -2378,16 +2378,18 @@ function sm_switch(k, force) (
 // ran while @sample was reading, and a slot switch in the middle of the grain loop swapped buf / len / fsr under it. A
 // deck whose @block does not run (its track not armed, REAPER stopped) runs them from @gfx as before (gq_blk = the last
 // @block's time). op: 1 slot a, 2 clear hot cue a, 3 / 4 hot cue a pressed / let go, 5 / 6 CUE pressed / let go, 7 PLAY,
-// 8 the L key (a loop here on / off), 9 the loop half (a = -1) / double (1)
+// 8 the L key (a loop here on / off), 9 the loop half (a = -1) / double (1); (⚪221) 10 memory cue a (mc_call), 11 the end
+// of a search (seek_end), 12 SYNC a (-1 = the other way from now), 13 spinback (they too moved the head from @gfx)
 GQ = 65400; gq_w = 0; gq_r = 0; gq_blk = 0;
-function gq_push(op, a) ( GQ[(gq_w % 32) * 2] = op; GQ[(gq_w % 32) * 2 + 1] = a; gq_w += 1; );
+function gq_push(op, a) ( gq_w - gq_r < 32 ? (GQ[(gq_w % 32) * 2] = op; GQ[(gq_w % 32) * 2 + 1] = a; gq_w += 1); );   // (full: dropped)
 function gq_run() local(op, a) (
   while (gq_r < gq_w) (
     op = GQ[(gq_r % 32) * 2]; a = GQ[(gq_r % 32) * 2 + 1]; gq_r += 1;
     op == 1 ? sm_switch(a, 0) : op == 2 ? hc_clear(a) : op == 3 ? hc_press(a) : op == 4 ? hc_release(a) :
     op == 5 ? cue_press() : op == 6 ? cue_release() : op == 7 ? play_btn() :
     op == 8 ? (bl_on ? (bl_off(); strcpy(#tt_msg, "loop off")) : (bl_set(bl_beats, 0); strcpy(#tt_msg, "loop on")); tt_msg_t = time_precise()) :
-    op == 9 ? bl_size(a);
+    op == 9 ? bl_size(a) :
+    op == 10 ? mc_call(a) : op == 11 ? seek_end() : op == 12 ? te_sync(a < 0 ? !slider91 : a) : op == 13 ? spinback();
   );
 );
 
@@ -4432,6 +4434,9 @@ function sr_calc() (
   // ((⚪124) the vocoder: FFT size, hop, pulse length; smoothing of the pitch, the power, the gain
   vx_ck = 1 - exp(-1 / (0.03 * srate)); vx_pk = 1 - exp(-1 / (0.3 * srate)); vx_gk = 1 - exp(-1 / (0.1 * srate));
   xf_k = 1 - exp(-1 / (0.001 * srate));             // 1 ms ramp: no click, still sharp enough for transforms
+  // ((⚪221) also set in @init: here too, so a change of the sample rate (@init does not run again) sets them anew)
+  lm_k = 1 - exp(-1 / (0.2 * srate)); lm_gk = 1 - exp(-1 / (0.05 * srate));
+  ax_tks = 1 - exp(-1 / (0.3 * srate)); ax_tkd = exp(-1 / (0.3 * srate)); ax_tgk = 1 - exp(-1 / (0.01 * srate));
 );
 sr_calc();
 
@@ -5564,6 +5569,10 @@ gmem[prf_b + 1] && play_state == 5 ? (
 // grains sit (1 - pitch bar) x half a grain behind it, measured 22-25 ms with 50 ms grains), crossfader gain.
 // reascratch_lib.lua (take_tick) turns them into video items when the recording stops; the sound before the crossfader
 // goes out on channels 3/4 (the "Rec" track records it)
+// (⚪219) the live feed for the guide (reascratch_guide.jsfx): every block, recording or not, from 14000512 (deck A) /
+// 14000544 (B): [0] blocks, [1] the frame shown (as the take ring's), [2] crossfader gain
+gfb_b = slider76 == 2 ? 14000544 : 14000512;
+gmem[gfb_b + 1] = len > 0 && fsr > 0 ? sm_cur * 3600 + sw_vpos(head) / fsr : -1; gmem[gfb_b + 2] = xf_gain; gmem[gfb_b] += 1;
 tk_b = slider76 == 2 ? 4600000 : 4200000;
 gmem[tk_b + 1] && play_state == 5 ? (   // only while REAPER records (the blocks after it stopped and before the script sees it are left out)
   tk_o = tk_b + 8 + TK_W * (gmem[tk_b] % TK_N);
@@ -6507,7 +6516,7 @@ function g_set(s, v) (
   s == 317 ? (dk_tone = v; mc_dirty = 1) :   // ((⚪162))   // ((⚪160))
   s >= 307 && s <= 314 ? (fk_tyset(s - 307, v + 1); mc_dirty = 1) :
   s >= 304 ? (s == 304 ? lf_shape = v : s == 305 ? lf_rate = v : lf_depth = v; mc_dirty = 1) :   // ((⚪135) undo point, project changed)
-  CVM[s] ? (g_cvset(s, v); mc_dirty = 1; ap_req = 1) : (   // ((⚪129) a setting in CV: mc_dirty = undo point, project changed)
+  s <= 300 && CVM[s] ? (g_cvset(s, v); mc_dirty = 1; ap_req = 1) : (   // ((⚪129) a setting in CV: mc_dirty = undo point, project changed)
   s > 300 ? (s -= 197; slider(s) = v) : (slider(s) = v);   // (rows 301-303 = sliders 104-106)
   s == 104 ? (sliderchange(slider104); slider_automate(slider104)) :
   s == 105 ? (sliderchange(slider105); slider_automate(slider105)) :
@@ -6527,7 +6536,12 @@ function g_set(s, v) (
   s == 87 ? (sliderchange(slider87); slider_automate(slider87)) :
   s == 89 ? (sliderchange(slider89); slider_automate(slider89); slider91 ? (slider91 = 0; sliderchange(slider91))) :   // by hand: SYNC off
   s == 90 ? (sliderchange(slider90); slider_automate(slider90); te_tk = 1; te_mlast = -1000) :
-  s == 91 ? (sliderchange(slider91); slider_automate(slider91); slider91 ? te_sync(1)) :
+  s == 91 ? (sliderchange(slider91); slider_automate(slider91); slider91 ? gq_push(12, 1)) :
+  // ((⚪221) rows 230-233 fell to the mask below, which reaches slider 64 only: no undo point, no project change)
+  s == 230 ? (sliderchange(slider230); slider_automate(slider230)) :
+  s == 231 ? (sliderchange(slider231); slider_automate(slider231)) :
+  s == 232 ? (sliderchange(slider232); slider_automate(slider232)) :
+  s == 233 ? (sliderchange(slider233); slider_automate(slider233)) :
   s == 109 ? (sliderchange(slider109); slider_automate(slider109)) :
   (sliderchange(2 ^ (s - 1)); slider_automate(2 ^ (s - 1)));   // the mask reaches slider 64 only
   );
@@ -7737,14 +7751,14 @@ while ((g_ch = gfx_getchar()) > 0) ( g_ps_on ? g_ps_key(g_ch) : g_bpe ? g_bpe_ke
   g_ch == '!' ? gq_push(2, 1); (g_ch == '@' || g_ch == '"') ? gq_push(2, 2); g_ch == '#' ? gq_push(2, 3); g_ch == '$' ? gq_push(2, 4);
   g_ch == '%' ? gq_push(2, 5); (g_ch == '^' || g_ch == '&') ? gq_push(2, 6); g_ch == 39 ? gq_push(2, 7); (g_ch == '*' || g_ch == '(') ? gq_push(2, 8);
   // memory cues: M = add, Shift+M = delete, left / right arrow = CALL back / next (taps from the queue; a held arrow repeats)
-  g_ch == 'm' ? mc_add(); g_ch == 'M' ? mc_delete(); g_ch == 'left' ? mc_call(-1); g_ch == 'rght' ? mc_call(1);
+  g_ch == 'm' ? mc_add(); g_ch == 'M' ? mc_delete(); g_ch == 'left' ? gq_push(10, -1); g_ch == 'rght' ? gq_push(10, 1);
   // T = tap tempo, Shift+T = the head is on a beat (set the grid here; stop on the beat's attack for an exact grid)
   g_ch == 't' ? tt_tap();
   // Up / Down = tempo 0.1 %, Page Up / Down = 1 % (turn SYNC off; Shift+arrow was not seen reliably: the queued key
   // carries no Shift, and mouse_cap missed it in tests), Y = SYNC, Shift+Y = tempo range
   g_ch == 'up' || g_ch == 'down' ? g_set(89, slider89 + (g_ch == 'up' ? 0.1 : -0.1));
   g_ch == 'pgup' || g_ch == 'pgdn' ? g_set(89, slider89 + (g_ch == 'pgup' ? 1 : -1));
-  g_ch == 'y' ? te_sync(!slider91); g_ch == 'Y' ? te_range_next();
+  g_ch == 'y' ? gq_push(12, -1); g_ch == 'Y' ? te_range_next();
   // (⚪175) U = KEY SYNC, Shift+U = the key knob back to 0
   g_ch == 'u' ? ky_sync(); g_ch == 'U' ? (slider217 = 0; sliderchange(slider217); strcpy(#tt_msg, "key: back to the sample's own"); tt_msg_t = time_precise());
   // (⚪188, user's request 2026-10-16) P = preview the file chosen in the Media Explorer in the headphones, its picture in
@@ -7809,7 +7823,7 @@ g_kslip = g_kfocus && (gfx_getchar('s') > 0 || gfx_getchar('S') > 0);    // S = 
 g_kslip && !g_kslip_prev ? g_set(54, !slider54);
 g_kslip_prev = g_kslip;
 g_kspin = g_kfocus && (gfx_getchar('b') > 0 || gfx_getchar('B') > 0);   // B = spinback
-g_kspin && !g_kspin_prev ? spinback();
+g_kspin && !g_kspin_prev ? gq_push(13, 0);
 g_kspin_prev = g_kspin;
 g_kq = g_kfocus && (gfx_getchar('q') > 0 || gfx_getchar('Q') > 0);      // Q = quantize on / off (slider 40: 0 = on)
 g_kq && !g_kq_prev ? (g_set(40, slider40 ? 0 : 1); sprintf(#tt_msg, slider63 > 0 ? "quantize %s" : "quantize %s - no BPM yet: tap T on the beat, or set it on the setup page", slider40 ? "off" : "on"); tt_msg_t = time_precise());
@@ -7929,7 +7943,7 @@ g_page == 0 ? (
             g_hover_val = g_mcr >= 0 ? sprintf(#g_mcv, "%.3f s", MC[g_mcr]) : "none";
             g_hover_help = g_i ? "call next: go to the next memory cue, it becomes the cue (key Right)"
                                : "call back: go to the previous memory cue, it becomes the cue (key Left)";
-            g_click && !g_drag ? (mc_call(g_i - 1); g_mcm = g_i + 1);
+            g_click && !g_drag ? (gq_push(10, g_i - 1); g_mcm = g_i + 1);
           );
         );
         g_lit = g_i != 1 && mc_pick(g_i - 1) >= 0;
@@ -8604,6 +8618,6 @@ g_page == 0 ? (
 gfx_dest = -1;
 gfx_set(0.05, 0.07, 0.09, 1); gfx_rect(0, 0, gfx_w, gfx_h);
 gfx_x = g_ox; gfx_y = g_oy; gfx_a = 1; gfx_mode = 6; gfx_blit(20, g_k, 0); gfx_mode = 0;
-!(mouse_cap & 1) ? (g_press = 0; g_wdrag = 0; g_pl_drag = 0; ui_touch = 0; g_sdrag ? (g_sdrag = 0; seek_end()));
+!(mouse_cap & 1) ? (g_press = 0; g_wdrag = 0; g_pl_drag = 0; ui_touch = 0; g_sdrag ? (g_sdrag = 0; gq_push(11, 0)));
 g_prev_mx = g_mx; g_prev_my = g_my;
 g_prevcap = mouse_cap;

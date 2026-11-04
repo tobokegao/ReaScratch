@@ -484,7 +484,7 @@ function zoomblur(img, k) local(sw, sh, q, j, i, s, src, dst) (
   ZB0 = ifree(ZB0); ZB1 = ifree(ZB1);
 );
 // ((⚪161, user's request 2026-10-13: "ntsc is the most complete" - from the user's retweets) VHS's core after zhuker/ntsc
-// (Python, Apache License 2.0, kit/Effects/ReaScratch/LICENSE_ntsc_zhuker.txt; itself after joncampbell123's
+// (Python, Apache License 2.0, Effects/ReaScratch/LICENSE_ntsc_zhuker.txt; itself after joncampbell123's
 // composite-video-simulator): the picture taken as an NTSC composite signal, one scan line at a time, left to right.
 // gfx_evalrect runs the pixels in order and keeps the variables from one to the next, so the analogue filters (one-pole
 // lowpasses, three in a row, as ntsc's LowpassFilter at 4 x the colour subcarrier rate) run along each line as in ntsc:

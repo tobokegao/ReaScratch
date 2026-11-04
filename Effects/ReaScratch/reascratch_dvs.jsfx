@@ -66,6 +66,9 @@ function dv_flush(o) local(t, d) (
 
 @slider
 dv_f0 = (slider2 == 1 ? 2000 : slider2 == 2 ? 1300 : 1000) * (slider3 ? 1.35 : 1);
+// (⚪221) a new carrier: the cycles moved so far are not counted again at the new rate (the deck jumped back a whole
+// session's ticks when the timecode or the record speed changed)
+dv_sent = floor(dv_cyc * TPS / dv_f0 + 0.5);
 dv_thr = 10 ^ (slider5 / 20);
 
 @block

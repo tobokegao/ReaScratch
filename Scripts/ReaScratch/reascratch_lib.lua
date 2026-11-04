@@ -3955,6 +3955,7 @@ function M.take_ffmpeg_mix(ff, mix, decks, W, H, F, out)
     local mid = (lo + hi + 1) // 2
     return string.format("if(lt(T,%.6f),%s,%s)", lines[mid][1] - 0.5 / F, tree(lo, mid - 1), tree(mid, hi))
   end
+  if #lines == 0 then return false end   -- ((⚪221) a mix 0 frames long: tree(1, 0) read lines[1] (nil) and stopped the video sync)
   local log = out .. ".log"
   local h = M.open_w(log); if not h then return false end
   h:write(string.format("frames %d; not drawn (frames): luma/chroma key %d, transition / camera move %d, deck A FX %d, deck B FX %d, mix FX %d\n",

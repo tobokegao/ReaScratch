@@ -184,7 +184,22 @@ local function start_load(deck, replace, path_in)
     end
     if not slot then tell(playing and L.T("いまのスロットより後ろに空きがありません（止めると前の空きにも入ります）", "no empty slot after the current one (stop the deck to use the ones before it)") or L.T("空きスロットがありません", "no empty slot")) return end
   end
-  local rname = M.reserved(deck, slot)
+  -- ((⚪221) a swap of slots swaps the files they point to: slot 3 could point to rs_load_a1, and a LOAD into slot 1 wrote
+  -- rs_load_a1 over slot 3's sound. The file is one no other slot points to: the slot's own if it has one, else the next free)
+  local used, own = {}, nil
+  for k = 1, L.SLOTS do
+    local name = slot_file(tr, fx, k)
+    if name and name:match("^rs_load_[ab]%d+$") then
+      if k == slot then own = name else used[name] = true end
+    end
+  end
+  local rname = own and not used[own] and own:sub(9, 9) == (deck == 2 and "b" or "a") and own or nil
+  if not rname and not used[M.reserved(deck, slot)] then rname = M.reserved(deck, slot) end
+  for k = 1, L.SLOTS do
+    if rname then break end
+    if not used[M.reserved(deck, k)] then rname = M.reserved(deck, k) end
+  end
+  if not rname then tell(L.T("読み込み先のファイルが空いていません", "no free load file for this deck")) return end
   local _, idx = slot_file(tr, fx, slot, rname)
   if not idx and playing then
     tell(L.T("初めての LOAD はデッキを止めてから（準備に JSFX を入れ直します）", "stop the deck for the first LOAD (it reloads the JSFX to prepare)")) return
@@ -356,6 +371,10 @@ local function finish(deck, j)
   local vname, aname = L.deck_tracks(deck)
   local video, audio = L.track_by_name(vname), L.track_by_name(aname)
   local start = L.slot_start(j.slot)
+  -- ((⚪221) before the slot's video is changed: it was changed first, and the deck kept the old sound under the new picture)
+  if not j.listed and playing then
+    tell(L.T("デッキが動いているので入れ直せません。止めてからもう一度 LOAD", "the deck is playing, so the JSFX cannot be reloaded. Stop it and LOAD again")) return
+  end
   reaper.Undo_BeginBlock()
   reaper.PreventUIRefresh(1)
   -- the slot's video (a sound only: none) and no old waveform
@@ -371,10 +390,6 @@ local function finish(deck, j)
   reaper.PreventUIRefresh(-1)
   -- the JSFX's slot file: the slot's own file (listed: just point at it; not yet: add the JSFX again, only stopped)
   if not j.listed then
-    if playing then
-      if deck == 1 and video then L.fill_black(video) end
-      reaper.Undo_EndBlock("ReaScratch LOAD", -1) tell(L.T("デッキが動いているので入れ直せません。止めてからもう一度 LOAD", "the deck is playing, so the JSFX cannot be reloaded. Stop it and LOAD again")) return
-    end
     L.set_engine_sample(tr, j.rname .. ".wav", j.slot)
     tr, fx = L.find_engine(deck)
   else

@@ -4,6 +4,10 @@
 
 > **説明書は `ReaScratch_manual.pdf` です。** 使い方・画面の各部・パラメーター・機材の設定（プリセット一覧）・パターン・負荷試験などは、すべてそちらにあります（画面の説明の画像入り、文字をコピーできます）。このREADMEは、その中から同梱ファイル・セットアップ手順・困ったときの表だけを抜き出したものです。
 
+**まずブラウザーで試す:** https://tobokegao.github.io/reascratch/play/  
+**ReaPackで入れる:** `Extensions` > `ReaPack` > `Import repositories...`に `https://github.com/tobokegao/ReaScratch/raw/main/index.xml` を貼り付ける  
+**キットを入手する:** https://github.com/tobokegao/ReaScratch/releases/latest
+
 DJコントローラーのジョグホイール（またはロータリーエンコーダー・ノブ）を操作し、**音程を変えずに音声をスクラッチ**しながら、**再生位置に対応した映像コマをREAPERの動画ウィンドウに表示**するツールキットです。
 
 REAPER 7.x（WindowsとmacOS。macOSで動作を確かめたのは初期のバージョンだけ）単体で動作します。基本の機能には、追加の拡張機能や外部FFmpegの導入は不要です。LOADボタンなど一部の機能で使うものは、「セットアップ手順」の「用意するもの」を参照してください。
@@ -17,6 +21,7 @@ REAPER 7.x（WindowsとmacOS。macOSで動作を確かめたのは初期のバ�
 | `Effects/ReaScratch/reascratch.jsfx` | スクラッチ音声エンジン本体（JSFXプラグイン） |
 | `Effects/ReaScratch/reascratch_cue.jsfx` | ヘッドホン用のミックス（`Cue`トラックに入る。Cueとメインの音を混ぜる`Cue mix`のつまみ。メトロノームの音は`Cue mix`の位置に関係なく足します） |
 | `Effects/ReaScratch/reascratch_perf.jsfx` | 演奏の列（`DJ performance lanes`）。セットアップが各デッキのエンジンのトラックに入れ、録音中のデッキの操作をREAPERの時間軸に記録して、演奏の再生モードで鳴らします（「演奏をREAPERの時間軸に記録して再生する」） |
+| `Effects/ReaScratch/reascratch_dvs.jsfx` | DVS（タイムコードのレコード・CD）の信号を、デッキのジョグのMIDIに変える（`DVS timecode to jog`）。デッキのプリセットをDVSにすると、「DVS A in」「DVS B in」のトラックに読み込まれる |
 | `Effects/ReaScratch/reascratch_logo.png` | プラグイン画面のタイトルロゴ画像（JSFXと同じフォルダに置く。無い場合は通常の文字で表示されます） |
 | `Effects/ReaScratch/`のそのほかの画像（`tex_front.png`・`knob_big.png`・`platter.png`など`*.png`） | プラグイン画面のUI用画像（外枠・パネル・つまみ・表示灯・スイッチ・TBKgaoロゴ印・レコード盤・helpの透かし）。JSFXと同じフォルダに置く。画像がない場合は、簡易表示で動作します |
 | `Effects/ReaScratch/LICENSE_Saike_filters.txt` | JSFXのDJフィルターの移植元（SaikeのJSFX、Joep Vanlier）のライセンス（MIT） |
@@ -51,7 +56,7 @@ REAPER 7.x（WindowsとmacOS。macOSで動作を確かめたのは初期のバ�
 | `HID bridge/` | NI Traktor Kontrol S2・S3・S4（HID）をMIDIに変えるプログラム一式（中身は表の下）。詳細は「HIDの機材をつなぐ（NI Traktor Kontrol S4・S3・S2）」を参照 |
 | `ReaScratch_manual.pdf` | 説明書（この文書の全文に、画面の説明の図とプリセット一覧を加えたもの。文字の検索・コピーができ、目次から各章へ移動できます） |
 | `README_ja.md` | セットアップ手順とトラブルシューティングだけを抜き出した短い案内 |
-| `ReaScratch_manual_en.pdf`・`README.md` | 英語版の説明書と短い案内 |
+| `ReaScratch_manual_en.pdf`・`README.md` | 英語版の説明書と、章ごとのページ（`docs/`）への目次 |
 | `ReaScratch_screenshot.png`・`ReaScratch_screenshot_en.png` | セットアップを終えたREAPERの画面の例（ツールバー3・動画ウィンドウ・デッキA・BのJSFX画面）。REAPERの表示が日本語のもの・英語のもの |
 | `LICENSE`・`CREDITS.md` | ライセンス（GNU GPL v3.0 or later）とクレジット |
 
@@ -63,7 +68,7 @@ REAPER 7.x（WindowsとmacOS。macOSで動作を確かめたのは初期のバ�
 
 ### 用意するもの
 
-- **REAPER 7.x**（WindowsとmacOS）。Windowsの7.80で動作を確かめた（macOSは初期のバージョンだけ）
+- **REAPER 7.x**（WindowsとmacOS）。Windowsの7.82で動作を確かめた（macOSは初期のバージョンだけ）
 - **MIDIコントローラー**（ない場合は、マウスとキーボードで操作できます）。機種によっては、メーカーのドライバーが必要です。
   - Reloop Buddy（Windows）: Reloopの「ASIO Driver」が必要です。入れていない場合、ジョグやボタンが反応しません（「トラブルシューティング」）。
   - Herculesの一部の機種・CDJなど: 「プリセット一覧」の表の「準備」と「機種ごとの説明」に書いてあります。
@@ -86,7 +91,7 @@ ReaPackで入れる方法と、キットのフォルダを手でコピーする�
 1. REAPERのメニューから`Extensions` > `ReaPack` > `Import repositories...`を選び、次のURLを貼り付けて`OK`をクリックします。
    `https://github.com/tobokegao/ReaScratch/raw/main/index.xml`
 2. `Extensions` > `ReaPack` > `Browse packages...`で`ReaScratch`を探し、右クリックして`Install`を選んでから`Apply`をクリックします。
-3. 入るファイルと場所は、手でコピーした場合と同じです。説明書のPDFとHID bridgeは入りません。必要な場合はGitHubのReleasesから入手してください。
+3. 入るファイルと場所は、手でコピーした場合と同じです。ただし、説明書（PDF）・`tools/`の変換スクリプト・HID bridge・`LICENSE`と`CREDITS.md`は入りません。必要な場合はGitHubのReleasesのキットから入手してください。
 4. REAPERを再起動し、「2. 初期セットアップ」へ進みます。
 
 **手でコピーする場合**

@@ -223,6 +223,22 @@ class Deck:
             if e is not None:
                 self.note(SAMPLE_NOTE + i, e, PAD_CH[self.ch])
 
+    def release_all(self):
+        """(⚪221) note-offs for whatever is held: the unit was lost (or the bridge stopped) with the jog touched, and the deck
+        stayed held by hand (the next connection starts from nothing held, so a 0 is no change)"""
+        for name, n in (("shift", N_SHIFT), ("play", N_PLAY), ("cue", N_CUE), ("touch", N_TOUCH), ("pfl", N_PFL)):
+            if self.btn.get(name):
+                self.note(n, False)
+        if self.btn.get("sync"):
+            self.note(N_SYNC, False)
+            self.note(N_RANGE, False)
+        for ch, n in self.held_pads.values():
+            self.note(n, False, ch)
+        for name, v in self.btn.items():
+            if name.startswith("spad") and v:
+                self.note(SAMPLE_NOTE + int(name[4:]), False, PAD_CH[self.ch])
+        self.btn, self.held_pads, self.shift = {}, {}, 0
+
     def touch(self, v):
         e = self.edge("touch", v)
         if e is not None:
@@ -647,14 +663,26 @@ def open_led_port(args, out_name):
 
 
 def open_unit(hid):
+    """((⚪221) a unit that cannot be opened (another program holds it, as Traktor on macOS): waited for, not a traceback)"""
     for cls in MODELS:
         for d in hid.enumerate(NI, cls.pid):
             if (cls.iface is None or d.get("interface_number") == cls.iface) and \
                     (cls.upage is None or d.get("usage_page") == cls.upage):
                 h = hid.device()
-                h.open_path(d["path"])
+                try:
+                    h.open_path(d["path"])
+                except (OSError, IOError):
+                    continue
                 return cls, h
     return None, None
+
+
+def release_all(unit):
+    for d in getattr(unit, "decks", ()):
+        try:
+            d.release_all()
+        except Exception:   # (the MIDI port gone too: nothing to send to)
+            pass
 
 
 def run(args):
@@ -705,8 +733,10 @@ def run(args):
                             sent[rid] = rep
         except (OSError, IOError) as e:
             print(f"lost the unit ({e}); reconnecting")
+            release_all(unit)
             time.sleep(1)
         except KeyboardInterrupt:
+            release_all(unit)
             if lights:
                 try:
                     lights_off(unit, h)

@@ -1,5 +1,7 @@
 # Credits
 
+Copyright (C) 2026 tobokegao
+
 ReaScratch is free software, released under the GNU General Public License v3.0 or later (see `LICENSE`).
 
 It was made with help from Claude (Anthropic). Every preset marked as untested in the preset menu has not been tried on real hardware yet; reports from owners are welcome.
@@ -45,6 +47,8 @@ Product and company names are trademarks of their respective owners and are used
 - The CDJ / rekordbox workflow (hot cues, memory cues, SLIP, BEAT SYNC, needle search) as a model for the controls.
 - **Resolume** (https://resolume.com/) and **gl-transitions** (https://gl-transitions.com/) as models for the video effects, blends and transitions. No code from either is used.
 - **librosa**'s `beat_track` (D. Ellis, "Beat Tracking by Dynamic Programming", 2007) for the beat maps of songs whose tempo moves, and F. Font and X. Serra, "Tempo estimation for music loops and a simple confidence measure" (ISMIR 2016) for short loops. The methods only, written anew in Lua.
+- **xwax** by Mark Hills - https://xwax.org/
+  Forward carrier direction for DVS (`Effects/ReaScratch/reascratch_dvs.jsfx`): referenced from xwax's `timecoder.c`. No code from xwax is used.
 
 ## The spinning speaker
 

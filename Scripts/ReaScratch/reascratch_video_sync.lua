@@ -64,9 +64,14 @@ local TL = {}   -- (⚪111) L.tempo_lead's counters
 -- crossfader cut: while the JSFX's crossfader gain is below half, the "video" track is muted (the video
 -- window shows black). Only a mute this script set is undone, so a hand-set mute is left alone.
 local vtr, hidden = nil, false
+-- ((⚪221) the project the tracks and items below belong to: after a switch of project tabs the old project's "video" stayed
+-- muted (ValidatePtr2(0, ...) checks the project in front only) and nudged items stayed 1 ms off; look puts them back there)
+local vproj = nil
+local function alive(p, t) return p ~= nil and reaper.ValidatePtr2(vproj or 0, p, t) end
+local put_back   -- (below)
 local function hide(on)
   if on == hidden then return end
-  if vtr and reaper.ValidatePtr2(0, vtr, "MediaTrack*") then
+  if alive(vtr, "MediaTrack*") then
     reaper.SetMediaTrackInfo_Value(vtr, "B_MUTE", on and 1 or 0)
   end
   hidden = on
@@ -145,7 +150,7 @@ local function param_kick()
 end
 local function redraw_if_still(pos, b_moved, p_moved)
   if nudgedA then   -- deck A's item back first
-    if reaper.ValidatePtr2(0, nudgedA[1], "MediaItem*") then
+    if alive(nudgedA[1], "MediaItem*") then
       reaper.SetMediaItemInfo_Value(nudgedA[1], "D_POSITION", nudgedA[2]); reaper.UpdateItemInProject(nudgedA[1])
     end
     nudgedA = nil
@@ -213,8 +218,11 @@ local function redraw_if_still(pos, b_moved, p_moved)
 end
 
 -- (re)find the engine in the project in front; nil while there is none
+local rec_a_restore, pv_drop   -- (below)
 local function look()
-  hide(false)
+  if put_back then put_back(true) else hide(false) end
+  TL.timebase_done = nil   -- ((⚪221) another project: its tracks' timebase checked again, see L.tempo_lead)
+  vproj = (reaper.EnumProjects(-1))
   tr, fx = L.find_engine(1)
   trB, fxB = L.find_engine(2)
   engB, fxEB = trB, fxB
@@ -362,8 +370,8 @@ local pp_was = false   -- (⚪178) "play the performance" seen on the last cycle
 local function read_ahead()
   return REASCRATCH_TEST_AHEAD or 0
 end
-local function rec_a_restore()
-  if recA and reaper.ValidatePtr2(0, recA.item, "MediaItem*") then
+function rec_a_restore()
+  if recA and alive(recA.item, "MediaItem*") then
     reaper.SetMediaItemInfo_Value(recA.item, "D_POSITION", recA.pos)
     reaper.SetMediaItemTakeInfo_Value(recA.take, "D_STARTOFFS", recA.offs)
     reaper.UpdateItemInProject(recA.item)
@@ -398,8 +406,8 @@ end
 -- slot's fill, the take project, a LOAD, a project saved meanwhile) finds them in their places. Taken away when not
 -- needed (pv_drop) and, left behind (a project saved while it stood there), when the sync starts (pv_clear)
 local pv, pv_tr = nil, nil   -- { item, take, src, slot, rate, x, o } of the picture item; the "video" track it was cleared on
-local function pv_drop()
-  if pv and reaper.ValidatePtr2(0, pv.item, "MediaItem*") then
+function pv_drop()
+  if pv and alive(pv.item, "MediaItem*") then
     reaper.DeleteTrackMediaItem(reaper.GetMediaItem_Track(pv.item), pv.item)
     reaper.UpdateArrange()
   end
@@ -456,18 +464,18 @@ local own_stop = false
 -- what this script changed put back: the video track's crossfader mute, deck A's item moved while recording, the nudged
 -- items (⚪33, ⚪53, ⚪97). ((⚪151) also when the script ends any other way (a Lua error, REAPER terminating it): only its
 -- own stop did it before, and an error while recording left deck A's video moved and "video" muted)
-local function put_back()
+function put_back(switch)   -- (switch: look() leaving a project; the preview keeps playing)
   hide(false)
-  BR.preview_stop()   -- (⚪188)
+  if not switch then BR.preview_stop() end   -- (⚪188)
   rec_a_restore()
   pv_drop()
-  if nudged and vitem and reaper.ValidatePtr2(0, vitem, "MediaItem*") then
+  if nudged and alive(vitem, "MediaItem*") then
     reaper.SetMediaItemInfo_Value(vitem, "D_POSITION", nudged[1])
     reaper.SetMediaItemTakeInfo_Value(vtake, "D_STARTOFFS", nudged[2])
     reaper.UpdateItemInProject(vitem)
   end
   nudged = nil
-  if nudgedA and reaper.ValidatePtr2(0, nudgedA[1], "MediaItem*") then
+  if nudgedA and alive(nudgedA[1], "MediaItem*") then
     reaper.SetMediaItemInfo_Value(nudgedA[1], "D_POSITION", nudgedA[2]); reaper.UpdateItemInProject(nudgedA[1])
   end
   nudgedA = nil
@@ -500,6 +508,18 @@ local function tick()
   end
   local t = reaper.time_precise()
   reaper.SetExtState(SECTION, KEY, tostring(t), false)
+  -- A render is running: do nothing at all ((⚪221) before looking for the engine: a render of another project tab made
+  -- look() rewrite the deck mix, add black items and save the project during the render). During an offline render REAPER's play state reads "playing"; pressing
+  -- stop then made the rest of the rendered audio silent, and moving the cursor made the video window seek the file
+  -- being rendered, which put black frames into the AVI (both reproduced 2026-10-03; the imported WAV was silent
+  -- from 8.3 s). Two signs: the kit's own renders set the "busy" mark (reascratch_lib.lua); any other offline render
+  -- shows as "playing" while the audio device is not running. (An online render cannot be told from real playback.)
+  local ps = reaper.GetPlayState()
+  local busy = tonumber(reaper.GetExtState(SECTION, "busy"))
+  if (busy and t >= busy and t - busy < 7200) or (ps & 1 ~= 0 and reaper.Audio_IsRunning() == 0) then
+    reaper.defer(tick)
+    return
+  end
   -- no engine, another project in front, or the FX was re-added: look again (once per second)
   if not tr or not reaper.ValidatePtr2(0, tr, "MediaTrack*") or reaper.TrackFX_GetCount(tr) <= fx then
     tr = nil
@@ -517,17 +537,6 @@ local function tick()
       look()
       if not tr then reaper.defer(tick) return end
     end
-  end
-  -- A render is running: do nothing at all. During an offline render REAPER's play state reads "playing"; pressing
-  -- stop then made the rest of the rendered audio silent, and moving the cursor made the video window seek the file
-  -- being rendered, which put black frames into the AVI (both reproduced 2026-10-03; the imported WAV was silent
-  -- from 8.3 s). Two signs: the kit's own renders set the "busy" mark (reascratch_lib.lua); any other offline render
-  -- shows as "playing" while the audio device is not running. (An online render cannot be told from real playback.)
-  local ps = reaper.GetPlayState()
-  local busy = tonumber(reaper.GetExtState(SECTION, "busy"))
-  if (busy and t >= busy and t - busy < 7200) or (ps & 1 ~= 0 and reaper.Audio_IsRunning() == 0) then
-    reaper.defer(tick)
-    return
   end
   BR.tick()                                         -- LOAD requests from the JSFX (gmem 54-57)
   -- (⚪178 stage 2) "play the performance" (reascratch_perf_play.lua): the decks play their performance lanes with REAPER's

@@ -92,6 +92,7 @@ local item = L.insert_on_track(video, path, start)
 if not item then
   reaper.PreventUIRefresh(-1)
   reaper.Undo_EndBlock("ReaScratch import", -1)
+  reaper.Undo_DoUndo2(0)   -- ((⚪221) the slot's cleared items back)
   L.log("could not insert " .. path)
   return
 end
@@ -110,7 +111,19 @@ reaper.SetMediaItemSelected(item, true)
 local wname = name
 local wav = L.SAMPLE_DIR .. L.SEP .. wname .. ".wav"
 local wn = 1
-while reaper.file_exists(wav) and not os.remove(wav) and wn < 99 do
+-- ((⚪221) a WAV another slot points at is not removed even when it can be: a video of the same name from another folder
+-- replaced that slot's sound. The slot this import goes to may reuse its own)
+local inuse = {}
+for d = 1, 2 do
+  local e = L.find_engine(d)
+  if e then
+    local nm = L.engine_samples(e)
+    for k = 1, L.SLOTS do
+      if not (d == deck and k == slot) and nm[k] and nm[k] ~= "" then inuse[nm[k]:lower()] = true end
+    end
+  end
+end
+while reaper.file_exists(wav) and (inuse[(wname .. ".wav"):lower()] or not os.remove(wav)) and wn < 99 do
   wn = wn + 1; wname = name .. "_" .. wn; wav = L.SAMPLE_DIR .. L.SEP .. wname .. ".wav"
 end
 -- ffmpeg first (as for the MJPEG conversion): REAPER's render can be disturbed by whatever else runs in REAPER
@@ -132,6 +145,7 @@ if not wav_by then
 end
 if not reaper.file_exists(wav) then
   reaper.Undo_EndBlock("ReaScratch import", -1)
+  reaper.Undo_DoUndo2(0)   -- ((⚪221) the slot's old video back: the JSFX still plays the old sound)
   local m = L.T("音声の書き出しに失敗しました: ", "Could not export the audio: ") .. wav
   L.log(m) L.msgbox(m)
   return
