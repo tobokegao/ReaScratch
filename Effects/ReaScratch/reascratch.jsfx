@@ -432,6 +432,7 @@ CVM[258] = 2; CV[258] = 0;   //ctl:slider258:0<0,1,1{Off,On}>-Mode button + LOAD
 CVM[259] = 2; CV[259] = -1;   //ctl:slider259:-1<-1,2047,1>-METRONOME button ((channel - 1) * 128 + note: the metronome on / off, as the N key; -1 = none)
 CVM[260] = 2; CV[260] = -1;   //ctl:slider260:-1<-1,2047,1>-LOAD button, any channel ((channel - 1) * 128 + note: as LOAD note, for a unit that sends LOAD on its deck's channel; -1 = none)
 CVM[261] = 2; CV[261] = -1;   //ctl:slider261:-1<-1,2047,1>-LOAD replace button, any channel ((channel - 1) * 128 + note: as LOAD replace note; -1 = none)
+CVM[262] = 2; CV[262] = -1;   //ctl:slider262:-1<-1,2047,1>-FLIP button ((channel - 1) * 128 + note: this deck's picture flipped left-right on / off, as the F key; -1 = none)
 CVM[180] = 2; CV[180] = 0;   //ctl:slider180:0<-64,64,1>-Hot cues 5-8 row (pad 1 note + this = hot cue 5, with the hot cue pad count; 0 = none. APC40 mkII 8)
 CVM[181] = 2; CV[181] = -1;   //ctl:slider181:-1<-1,127,1>-SHIFT note (deck channel; held: a hot cue pad clears it; -1 = none. APC40 98)
 CVM[182] = 2; CV[182] = -1;   //ctl:slider182:-1<-1,120,1>-Pad mode buttons (first of 8 notes, any channel, the selected deck: HOT CUE, AUTO LOOP, TOUCH FX, SLICER, BOUNCE LOOP, VIDEO FX, FILTER TYPE, PITCH PLAY; -1 = none. APC40 DEVICE 58)
@@ -582,13 +583,14 @@ cvd(258, 0, 1, 1, "Mode button + LOAD:", "Mode button + LOAD = preview (the pad 
 cvd(259, -1, 2047, 1, "METRONOME button:", "METRONOME button ((channel - 1) * 128 + note: the metronome on / off, as the N key; -1 = none)", 0, 0);
 cvd(260, -1, 2047, 1, "LOAD button (any ch):", "LOAD button, any channel ((channel - 1) * 128 + note: as LOAD note, for a unit that sends LOAD on its deck's channel; -1 = none)", 0, 0);
 cvd(261, -1, 2047, 1, "LOAD replace (any ch):", "LOAD replace button, any channel ((channel - 1) * 128 + note: as LOAD replace note; -1 = none)", 0, 0);
+cvd(262, -1, 2047, 1, "FLIP button:", "FLIP button ((channel - 1) * 128 + note: this deck's picture flipped left-right on / off, as the F key; -1 = none)", 0, 0);
 LSGT[0] = "Pad modes"; LSGN[0] = 15; LSG[0] = 182; LSG[1] = 138; LSG[2] = 139; LSG[3] = 140; LSG[4] = 141; LSG[5] = 142; LSG[6] = 143; LSG[7] = 158; LSG[8] = 234; LSG[9] = 134; LSG[10] = 118; LSG[11] = 180; LSG[12] = 129; LSG[13] = 211; LSG[14] = 212;
 LSGT[1] = "Loop"; LSGN[1] = 10; LSG[24] = 144; LSG[25] = 145; LSG[26] = 146; LSG[27] = 147; LSG[28] = 148; LSG[29] = 184; LSG[30] = 185; LSG[31] = 213; LSG[32] = 245; LSG[33] = 246;
 LSGT[2] = "Filter & effects"; LSGN[2] = 13; LSG[48] = 155; LSG[49] = 156; LSG[50] = 157; LSG[51] = 186; LSG[52] = 235; LSG[53] = 226; LSG[54] = 187; LSG[55] = 188; LSG[56] = 189; LSG[57] = 222; LSG[58] = 183; LSG[59] = 216; LSG[60] = 225;
 LSGT[3] = "Video FX"; LSGN[3] = 24; LSG[72] = 107; LSG[73] = 131; LSG[74] = 159; LSG[75] = 160; LSG[76] = 161; LSG[77] = 162; LSG[78] = 163; LSG[79] = 215; LSG[80] = 164; LSG[81] = 227; LSG[82] = 208; LSG[83] = 210; LSG[84] = 247; LSG[85] = 307; LSG[86] = 308; LSG[87] = 309; LSG[88] = 310; LSG[89] = 311; LSG[90] = 312; LSG[91] = 313; LSG[92] = 314; LSG[93] = 315; LSG[94] = 316; LSG[95] = 317;
 LSGT[4] = "Browser"; LSGN[4] = 13; LSG[96] = 165; LSG[97] = 166; LSG[98] = 167; LSG[99] = 168; LSG[100] = 169; LSG[101] = 170; LSG[102] = 171; LSG[103] = 260; LSG[104] = 261; LSG[105] = 257; LSG[106] = 258; LSG[107] = 248; LSG[108] = 192;
 LSGT[5] = "Mixer & tempo"; LSGN[5] = 14; LSG[120] = 122; LSG[121] = 123; LSG[122] = 190; LSG[123] = 191; LSG[124] = 229; LSG[125] = 130; LSG[126] = 100; LSG[127] = 119; LSG[128] = 137; LSG[129] = 101; LSG[130] = 124; LSG[131] = 125; LSG[132] = 126; LSG[133] = 127;
-LSGT[6] = "Buttons"; LSGN[6] = 10; LSG[144] = 117; LSG[145] = 128; LSG[146] = 149; LSG[147] = 181; LSG[148] = 228; LSG[149] = 214; LSG[150] = 193; LSG[151] = 194; LSG[152] = 132; LSG[153] = 133;
+LSGT[6] = "Buttons"; LSGN[6] = 11; LSG[144] = 117; LSG[145] = 128; LSG[146] = 149; LSG[147] = 181; LSG[148] = 228; LSG[149] = 214; LSG[150] = 193; LSG[151] = 194; LSG[152] = 132; LSG[153] = 133; LSG[154] = 262;
 LSGT[7] = "CDJ & lights"; LSGN[7] = 12; LSG[168] = 236; LSG[169] = 237; LSG[170] = 238; LSG[171] = 239; LSG[172] = 240; LSG[173] = 241; LSG[174] = 242; LSG[175] = 243; LSG[176] = 244; LSG[177] = 135; LSG[178] = 136; LSG[179] = 178;
 LSGT[8] = "Metronome"; LSGN[8] = 6; LSG[192] = 320; LSG[193] = 321; LSG[194] = 322; LSG[195] = 323; LSG[196] = 324; LSG[197] = 259;
 function sv(s) ( CVM[s] ? CV[s] : slider(s); );
@@ -608,6 +610,11 @@ vhs_col = 1;
 // ((⚪160, user's choice 2026-10-13) the VHS on-screen text ("PLAY ▶", "SP"; setup row 316, after the colour in
 // @serialize): 0 = off (the default), 1 = on. gmem [275] deck A / [276] B
 vhs_osd = 0;
+// ((⚪225, user's request 2026-12-08) this deck's picture flipped left-right: 0 = as it comes (the default), 1 = mirrored.
+// Toggled by the 'flip' button in the bottom bar, the F key and the FLIP button (CV [262]: Buddy SHIFT + the pad mode
+// button = note 36 on the deck channel, measured 2026-12-08; APC40 mkII REC ARM 4 / 8). Saved with the project (after
+// CV [260] / [261] in @serialize), recorded on performance lane 83. Sent to the deck mix as gmem [36] deck A / [37] B
+hflip = 0;
 // ((⚪162, user's choices 2026-10-14) Disc's sound: the phono EQ's tone at the top of the amount (setup row 317, after the
 // VHS text in @serialize): 0 = dark (the default; the playback's constants longer), 1 = bright (shorter: the lows leaner,
 // the presence up). Low amounts are always bright (the amount goes from bright to this)
@@ -883,7 +890,7 @@ PRP_V = 30032; memset(PRP_V, -100, 32); prp_sw = 0; prp_jn = 0; jt_n = 0; bl_wn 
 // pad's fader: off while the performance lanes play, so their gain is played from here).
 // (stage 4, the additions) 75 CLIP STOP held (the helper APC40's 1-8: bits, played through prp_ah, back to none as the
 // pads), 76-78 the video FX LFO's shape, rate, depth (lf_*), 79 the picture mute (pic_mute), 80-82 the helper APC40's FX
-// boost, master level, blackout (gmem[241], 1 - gmem[242], gmem[243]; deck A only).
+// boost, master level, blackout (gmem[241], 1 - gmem[242], gmem[243]; deck A only), (⚪225) 83 the picture flipped (hflip).
 // As heard: the filter, video FX and pad FX with ⚪119's lanes when they rule (fl_c ..., vf_t / vf_a, lv_pb), each amount
 // 0 while BANK holds every effect off (fx_kill) or the knob / fader is switched off (DEVICE off, a fader off: fe_off*).
 // PRF_M[lane] = the value recorded last (30200..; free above TT, 30100-30115). Played back: PRP_U[lane] = the value
@@ -891,10 +898,10 @@ PRP_V = 30032; memset(PRP_V, -100, 32); prp_sw = 0; prp_jn = 0; jt_n = 0; bl_wn 
 // their own variables (prp_cut, prp_pf, prp_tb / prp_tbb: the Z key's and the pads' own state stays the hand's; back to
 // none when the lanes stop playing). Continuous lanes count as changed when off the value applied last by more than the
 // lanes' thinning (0.001, see PF_LANES in reascratch_lib.lua), steps by any change
-PRF_M = 30200; PRP_U = 30400; memset(PRP_U, -100, 128); PRP_N = 82; prp_cut = 0; prp_pf = 1; prp_tb = prp_tbb = 0; prp_ah = 0; rc_pf = 1;
+PRF_M = 30200; PRP_U = 30400; memset(PRP_U, -100, 128); PRP_N = 83; prp_cut = 0; prp_pf = 1; prp_tb = prp_tbb = 0; prp_ah = 0; rc_pf = 1;
 function prf_mv(lane, v) ( !prf_on || abs(v - PRF_M[lane]) > 0.0001 ? (prf_put(play_position, lane, v); PRF_M[lane] = v); );
 function prp_tl(l) ( l == 23 || l == 26 || l == 28 || l == 30 || l == 31 || (l >= 33 && l <= 35) || l == 37 || (l >= 39 && l <= 52) || l == 71 || l == 74 || l == 78 || l == 80 || l == 81 ? 0.001 : 0.000001; );
-function prp_ao(l) ( l >= 29 && l <= 31 || l == 38 || l == 39 || l >= 80; );   // (deck A only)
+function prp_ao(l) ( l >= 29 && l <= 31 || l == 38 || l == 39 || (l >= 80 && l <= 82); );   // (deck A only)
 function prp_set(l, x) (
   l == 23 ? (xf_pos = max(0, min(1, x)); xf_known = 1) : l == 24 ? (prp_cut = x > 0.5) :
   l == 25 ? (slider33 = floor(x + 0.5); sliderchange(slider33)) : l == 26 ? (bvol_p = max(0, min(1, x)); bvol_g = sqr(bvol_p)) :
@@ -920,7 +927,7 @@ function prp_set(l, x) (
   l == 75 ? (prp_ah = floor(x + 0.5)) : l == 76 ? (lf_shape = max(0, min(4, floor(x + 0.5)))) :
   l == 77 ? (lf_rate = max(0, min(5, floor(x + 0.5)))) : l == 78 ? (lf_depth = max(0, min(1, x))) :
   l == 79 ? (pic_mute = x > 0.5) : l == 80 ? (gmem[241] = max(0, min(1, x))) :
-  l == 81 ? (gmem[242] = 1 - max(0, min(1, x))) : l == 82 ? (gmem[243] = x > 0.5);
+  l == 81 ? (gmem[242] = 1 - max(0, min(1, x))) : l == 82 ? (gmem[243] = x > 0.5) : l == 83 ? (hflip = x > 0.5);
 );
 ui_touch = 0; ui_goal = 0; kb_touch = 0; ui_blk = 0; tch = 0;   // mouse scratch / X key (set by @gfx), any touch
 JQ = 60000; jq_n = 0; jq_i = 0; jq_s = 0;   // relative jog moves of this block: (sample offset, frames) pairs
@@ -964,7 +971,7 @@ xk_seen = gmem[31]; kb_nudge = 0; kb_nudge_t = -100; kb_nq = 0; kb_nq_t = -100; 
 WZ_BUF = 54000; WZ_RES = 58000; WZ_RAW = 60600; WZ_NL = 59400; WZ_SNAP = 59500; WZ_D = 59860;   // (WZ_SNAP holds slider numbers up to 248: 59500-59748; WZ_D at 59700 overlapped it, ⚪112)
 // ((⚪149) 17 steps: WZ_RES 58000-58407; WZ_RAW 72 a step, 60600-61823 (at 58400 it would run over WZ_NL), after JQ's 60000-60511)
 WZ_H = 33000; WZ_T = 35100; WZ_V = 37200; WZ_L = 39300; WZ_STEPS = 17; WZG = 6000000; WZL = 6100000;
-g_bpe = 0; rt_was = 0; bld_seen = gmem[116]; ax_sh = 0; am_t = -1; rp_d = 0; bl_combo = 0; ax_mlv = 1; ax_gb = 0; ax_trl = 9; ax_mtl = 1; apk_m.sv = apk_s.sv = apk_m.sl = apk_s.sl = -1;
+g_bpe = 0; rt_was = 0; bld_seen = gmem[116]; ax_sh = 0; rk_lent = 0; rk_hb = gmem[441]; rk_hbt = 0; rk_sh = 0; am_t = -1; rp_d = 0; bl_combo = 0; ax_mlv = 1; ax_gb = 0; ax_trl = 9; ax_mtl = 1; apk_m.sv = apk_s.sv = apk_m.sl = apk_s.sl = -1;
 // ((user's choice 2026-10-13: deck A's values the user set, the defaults of both decks) the first ReaScratch to start in a
 // REAPER session puts the defaults in gmem (gmem [189] = done): each type's amount (Mirror 25 %, Kaleidoscope 20 %, Shift
 // RGB 30 %, Strobe 74 %, VHS 30 %; the others 100 %; read again from deck A later that day) for decks A [190 + type], B
@@ -977,7 +984,7 @@ gmem[189] != 1 ? (gmem[189] = 1;
   gmem[154] = 0.70; gmem[157] = 0.55; gmem[160] = 0.50);   // ((2026-10-13, user's choice) VHS's sound 100 %
 am_mt = -1; ax_tg4s = gmem[246]; snd_seen = gmem[120]; fam_seen = gmem[148]; tfk_seen = gmem[129]; bl_keep = slider78 < 9 ? slider78 : 0; vfx_bar = 0; bs_push = 0; bs_turn = 0; gmem[slider76 == 2 ? 118 : 117] = 0; fkw_seen = gmem[252]; pb_hbn = -1; fbw_seen = gmem[257]; fb_fw = 0;   // (⚪111) typing in the front page's bpm box; REAPER was playing
 wz_cap = 0; wz_gt = -100; wz_n = 0; wz_on = 0; wz_sum = 0; wz_k = 0; wz_cdeck = 0; wz_req = 0; wz_typing = 0;
-WZ_CTL = "006007008009010012013014015016017033034035046047048055056061062073074084085088092093100101102103104105106107117118119120121122123124125126127128129130131132133134135136137138139140141142143144145146147148149155156157158159160161162163164165166167168169170171178180181182183184185186187188189190191192193194208210211212213214215216222225226227228229234235236237238239240241242243244245246247248257258259260261";   // the controller settings a saved preset holds (the sliders the presets set)
+WZ_CTL = "006007008009010012013014015016017033034035046047048055056061062073074084085088092093100101102103104105106107117118119120121122123124125126127128129130131132133134135136137138139140141142143144145146147148149155156157158159160161162163164165166167168169170171178180181182183184185186187188189190191192193194208210211212213214215216222225226227228229234235236237238239240241242243244245246247248257258259260261262";   // the controller settings a saved preset holds (the sliders the presets set)
 
 function preset(ch, jogcc, mode, tps, fine, touch, rel, play, cue, relnote, enc) (
   CV[6] = ch; CV[7] = jogcc; CV[8] = mode; CV[9] = tps; CV[14] = fine;
@@ -1551,6 +1558,10 @@ function mt_set(k, v) (
 );
 function mt_put(k, v) (
   slider76 == 2 && !(k == 0 && mt_g(1) == 2) ? (gmem[396] = k; gmem[397] = v; gmem[398] += 1) : mt_set(k, v);
+);
+function hf_toggle() (
+  hflip = !hflip; mc_dirty = 1;
+  strcpy(#tt_msg, hflip ? "picture flipped left-right (F / flip)" : "picture as it comes (not flipped)"); tt_msg_t = time_precise();
 );
 function mt_toggle() local(v) (
   v = !mt_me(); mt_put(0, v);
@@ -2532,6 +2543,13 @@ function pv_def() (
 // (⚪193) LOAD / SHIFT + LOAD sent on a deck's channel ((channel - 1) * 128 + note, d1 / d2; from the
 // units' MIDI lists and Mixxx). Where SHIFT + LOAD was the ⚪192 preview (user's choice 2026-10-16): it replaces, and the
 // preview moves to the mode button + LOAD on a unit with pad mode buttons; without them it stays the preview
+// (⚪225) the FLIP button: Buddy SHIFT + the pad mode button (note 36 on the deck channel, measured on the user's unit
+// 2026-12-08: the mode button alone is note 32, it does not change the pad mode with SHIFT), APC40 mkII REC ARM 4 / 8
+// (ch 4 / 8 note 48; REC ARM 1-3 / 5-7 are LOAD, preview, metronome)
+function hf_def() (
+  pid == 6 || pid == 7 ? CV[262] = dkv(36, 164);
+  pid == 116 || pid == 117 ? CV[262] = dkv(3 * 128 + 48, 7 * 128 + 48);
+);
 function ld_def() (
   pid == 36 || pid == 37 ? CV[260] = dkv(514, 642);                                   // Reloop Mixon 4
   pid == 42 || pid == 43 ? (CV[260] = dkv(185, 313); CV[261] = dkv(249, 377));         // Reloop Touch (SHIFT = + 0x40)
@@ -2558,6 +2576,7 @@ function preset_run() (
     // settings they do not have) and then set everything they have
     dk = pid & 1 ? 2 : 1;
     CV[260] = CV[261] = -1;   // ((⚪193) set by ld_def at the end)
+    CV[262] = -1;   // ((⚪225) set by hf_def at the end)
     pr = (pid >= 14 && pid <= 31) || (pid >= 34 && pid < 126) ? dk + 1 : pid >= 32 && pid <= 33 ? pid - 26 : pid;
     pr == 1 ? preset(2, 34, 0, 400, 33, 54, 150, 11, 12, 0, 0);     // FLX4 emulator on loopMIDI, deck 2
     pr == 2 ? preset(1, 34, 0, 400, 33, 54, 150, 11, 12, 0, 0);     // DDJ-FLX4 deck 1
@@ -2607,7 +2626,8 @@ function preset_run() (
     // video FX knob: FLX4 CFX = ch 7 CC 23 (deck 1) / 24 (deck 2) (Pioneer's MIDI list; not tried on hardware); others: none
     pr == 1 || pr == 3 || pr == 9 ? preset_vfx(7, 24);
     pr == 2 || pr == 8 ? preset_vfx(7, 23);
-    // Buddy: FX ON deck 1 = ch 9 note 0, deck 2 = ch 10 note 0; the one FX knob = ch 9 CC 0 (deck A's master amount)
+    // Buddy: FX ON deck 1 = ch 9 note 0, deck 2 = ch 10 note 0. The Video FX CC (centre = off) is none (-1): the Buddy's
+    // one FX knob (ch 9 CC 0) is deck A's master amount instead (slider 88, set by preset_bd)
     pr == 6 ? preset_vfx(9, -1);
     pr == 7 ? preset_vfx(10, -1);
     pr >= 10 && pr <= 13 ? preset_vfx(0, -1);
@@ -3380,6 +3400,7 @@ function preset_run() (
     pid == 134 || pid == 135 ? preset_lt(3, 127);
     pid > 0 ? pv_def();   // (⚪189; Custom keeps its own)
     pid > 0 ? ld_def();   // (⚪193)
+    pid > 0 ? hf_def();   // (⚪225)
     // Reloop Ready: the Buddy's numbers (Mixxx PR 4513: jog CC 6 two's complement 300 / rev, touch 6, PLAY 0, CUE 1,
     // pads ch 5 / 6 notes 20-27 + SHIFT 28-35, tempo CC 9 + 0x3F, fader 0x1C, PFL 0x1B, crossfader ch 15 CC 8)
 );
@@ -3987,6 +4008,29 @@ function apc_ld(c, note, v) local(k) (
     v != k[0] ? (midisend(0, 0x90 | (c - 1), note, v); k[0] = v);
   );
 );
+// (2026-11-30, the user's choice: the FX rack borrows the APC40 DEVICE section, fx_rack_dock/apc40_device_design.md)
+// gmem[440] = the rack has it, [441] = the rack's counter (moving while it lives; stopped 4 s = not lent), [442] = this
+// screen clicked (the rack gives it back). Lent: the DEVICE knobs / buttons are left to the rack and their lights not sent;
+// back: the mode, the ring types and every light again (as when the lights output changes)
+function rk_upd() local(l) (
+  gmem[441] != rk_hb ? (rk_hb = gmem[441]; rk_hbt = time_precise());
+  l = gmem[440] > 0 && rk_hbt > 0 && time_precise() - rk_hbt < 4;
+  rk_lent && !l ? (apc_sx = CV[135] <= 2; memset(APL, -1, 2048); memset(APR, -1, 24));
+  rk_lent = l;
+);
+// a message for the rack (APC40 ch 1): the DEVICE knobs / buttons while lent; SHIFT + DEVICE LOCK (the 6th button) always
+// (the rack's switch: here it would pick the VIDEO FX pad mode)
+function rk_drop(a, b, c) local(s, k) (
+  s = a & 0xF0; k = 0;
+  (a & 0x0F) == 0 ? (
+    (s == 0x90 || s == 0x80) && b == 98 ? rk_sh = s == 0x90 && c > 0;
+    (s == 0x90 || s == 0x80) && CV[182] >= 0 && b == CV[182] + 5 && rk_sh ? k = 1;
+    rk_lent && s == 0xB0 && CV[208] >= 0 && b >= CV[208] && b < CV[208] + 8 ? k = 1;
+    rk_lent && (s == 0x90 || s == 0x80) && CV[182] >= 0 && b >= CV[182] && b < CV[182] + 8 ? k = 1;
+  );
+  k;
+);
+function apc_ldv(c, n, v) ( !rk_lent ? apc_ld(c, n, v); );   // a DEVICE button's light (not while lent)
 function apc_rg(k, c, cc, v) ( APR[k] != v && !gmem[125] ? (midisend(0, 0xB0 | (c - 1), cc, max(0, min(127, v))); APR[k] = v); );   // a knob's ring (⚪94)
 function apc_off(c, a, b) ( while (a <= b) ( midisend(0, 0x90 | c, a, 0); a += 1; ); );   // channel c (0-15), notes a..b
 // a grid index (0 = top left, 8 a row, 40) -> its note (the bottom row is 0-7) and back
@@ -4324,12 +4368,12 @@ function apc_led() local(i, n, sel, pm) (
     );
     // the pad mode buttons (APC40 DEVICE, ⚪90): the selected deck's mode lit. In Ableton Live mode the DEVICE section is
     // not banked: ch 1 (as the user's ReaLearn for Playtime: its DEVICE buttons, their light and knobs all on ch 1)
-    CV[182] >= 0 && ax_on() ? (i = 0; loop(8, apc_ld(1, CV[182] + i, ax_dvh(i) || (!ax_dvo(i) && fxk_get(i) > 0.05) ? lt_on() : 0); i += 1);   // ((2026-10-13) the helper: lit = the effect on
+    CV[182] >= 0 && ax_on() ? (i = 0; loop(8, apc_ldv(1, CV[182] + i, ax_dvh(i) || (!ax_dvo(i) && fxk_get(i) > 0.05) ? lt_on() : 0); i += 1);   // ((2026-10-13) the helper: lit = the effect on
                                CV[183] >= 0 ? (i = 0; loop(8, apc_ld(i + 1, CV[183], ax_dvh(i) ? lt_on() : 0); i += 1))) :
-    CV[182] >= 0 ? (i = 0; loop(8, apc_ld(1, CV[182] + i, pdm_btn(i) == pdm_mode ? lt_on() : 0); i += 1));
+    CV[182] >= 0 ? (i = 0; loop(8, apc_ldv(1, CV[182] + i, pdm_btn(i) == pdm_mode ? lt_on() : 0); i += 1));
     // (⚪94) the FX knobs' rings: the selected deck's values (in Ableton Live mode the APC40 takes them as the knobs' own,
     // as the user's ReaLearn sends FX parameters back to these knobs)
-    CV[208] >= 0 ? (i = 0; loop(8, apc_rg(i, CV[6], CV[208] + i, floor(fxk_get(i) * 127 + 0.5)); i += 1));
+    !rk_lent && CV[208] >= 0 ? (i = 0; loop(8, apc_rg(i, CV[6], CV[208] + i, floor(fxk_get(i) * 127 + 0.5)); i += 1));
     CV[129] >= 0 ? (i = 0; loop(4, apc_ld(CV[6], CV[129] + i, 4 + i == sm_cur ? lt_val(3, 0) : SM[(4 + i) * 16 + 1] > 0 ? lt_val(10, 1) : 0); i += 1));
     // (⚪101) LEFT / RIGHT lit while the pads can scroll that way; the auto loop buttons: the loop's length lit
     CV[211] >= 0 ? apc_ld(1, CV[211], sm_off > 0 ? lt_on() : 0);
@@ -4455,6 +4499,7 @@ apply_sliders();
 // ((⚪151) the audio device's rate changed: with ext_noinit REAPER does not run @init again (measured: the rate went
 // 44.1 -> 48 kHz, @init ran once), so the time constants worked out from srate stayed at the old rate: worked out again)
 srate != sr_last ? (sr_last = srate; ax_sk = 1 - exp(-1 / (0.03 * srate)); ac_k = ax_sk; ax_fk = 1 - exp(-1 / (0.005 * srate)); len <= 0 ? fsr = srate; sr_calc(); ap_req = 1);
+rk_upd();   // (2026-11-30) the rack borrowing the DEVICE section
 pr_fresh = 0; ap_req ? (ap_req = 0; apply_sliders());   // ((⚪129) a setting in CV changed by the setup page / Learn tab)
 pm_t0 = time_precise(); pm_n = samplesblock;
 so_run();   // the slot menu's request (empty / move)
@@ -4696,6 +4741,7 @@ abs(slider89 - te_mval) > 0.00001 ? (te_tk = 1; te_mlast = -1000; te_mval = slid
 while (midirecv(ofs, m1, m2, m3)) ( cx_on ? (cx_swap(midi_bus == 1); cx_ji = jog_idle; jog_idle = -1) : midi_bus = 0; wz_cap && time_precise() - wz_gt < 0.5 && m1 < 0xF0 ? (   // the Learn tab (@gfx sets wz_cap)
   wz_n < 1000 ? (WZ_BUF[4 * wz_n] = m1; WZ_BUF[4 * wz_n + 1] = m2; WZ_BUF[4 * wz_n + 2] = m3; WZ_BUF[4 * wz_n + 3] = time_precise(); wz_n += 1);
 ) : (
+  rk_drop(m1, m2, m3) ? m1 = 0xF8;   // (2026-11-30) the rack's (rk_drop)
   ax_on() && apc_aux(m1, m2, m3) ? m1 = 0xF8;   // ((2026-10-13) taken by the helper APC40: the rest leaves it
   (m1 & 0x0F) == CV[6] - 1 ? (
     st = m1 & 0xF0;
@@ -5100,6 +5146,8 @@ while (midirecv(ofs, m1, m2, m3)) ( cx_on ? (cx_swap(midi_bus == 1); cx_ji = jog
     CV[260] >= 0 && ldb_v == CV[260] ? (CV[258] && (pdm_hold || pv_hold) ? (gmem[slider76 == 2 ? 371 : 370] += 1; pv_used = 1; CV[234] > 0 ? gmem[254] = 1) : (gmem[bw_o + 1] = hc_sh; gmem[bw_o] += 1));
     CV[261] >= 0 && ldb_v == CV[261] ? (gmem[bw_o + 1] = 1; gmem[bw_o] += 1);
   );
+  // ((⚪225) the FLIP button: this deck's picture flipped left-right on / off at each press, as the F key
+  CV[262] >= 0 && st == 0x90 && m3 > 0 && (m1 & 0x0F) * 128 + m2 == CV[262] ? hf_toggle();
   // FX ON / HOLD bar (Buddy, one per deck; up = clicks and stays, down = only while held; both send the same note, on while
   // it is there, measured 2026-10-08): this deck's video FX on while the note is on (the amount it had, 1 the first time),
   // off at its note off (it toggled on each note on until 2026-10-08: both ways acted as a switch, user's report)
@@ -5251,6 +5299,7 @@ lfo_b = slider76 == 2 ? 139 : 136; gmem[lfo_b] = lf_shape; gmem[lfo_b + 1] = lf_
 // (⚪91) the picture's fade (1 - opacity: 0 = as before, also for a deck mix without it) [32] / [33]; the filter's tilt
 // [34] / [35]: -1 = the lows (night, blur) .. +1 = the highs (morning, mosaic); 0 = the filter does nothing
 gmem[slider76 == 2 ? 33 : 32] = pic_mute ? 1 : 1 - max(0, min(1, slider195));   // ((⚪107) the picture mute: no picture, the sound stays)
+gmem[slider76 == 2 ? 37 : 36] = hflip;   // ((⚪225) the picture flipped left-right; every block: the shared memory outlives a project)
 // (⚪92, user's choice 2026-10-08) each video FX has a sound (and the faders' sounds a video FX): Tint = warm (the highs
 // rounded), Hue rotate = the key up (amount 1 = an octave), Invert = ring modulator, Threshold = hard clip, Mirror = a chorus
 // of its mirror images (see MRN), Kaleidoscope = chorus, LoRez = bitcrusher, Shift RGB = the right channel later, Strobe = a gate on the
@@ -5543,7 +5592,7 @@ gmem[prf_b + 1] && play_state == 5 ? (
   prf_mv(71, slider52); prf_mv(72, slider220); prf_mv(73, vb_iv); prf_mv(74, rc_pf);
   // (stage 4, the additions) CLIP STOP held (with the playback's), the LFO, the picture mute, the helper APC40 (deck A)
   prf_ah = 0; prf_i = 0; loop(8, ax_dvh(prf_i) ? prf_ah |= 2 ^ prf_i; prf_i += 1);
-  prf_mv(75, prf_ah * prf_kl); prf_mv(76, lf_shape); prf_mv(77, lf_rate); prf_mv(78, lf_depth); prf_mv(79, pic_mute);
+  prf_mv(75, prf_ah * prf_kl); prf_mv(76, lf_shape); prf_mv(77, lf_rate); prf_mv(78, lf_depth); prf_mv(79, pic_mute); prf_mv(83, hflip);
   slider76 != 2 ? (prf_mv(80, gmem[241]); prf_mv(81, 1 - gmem[242]); prf_mv(82, gmem[243]));
   prf_cs = play_position > prf_pt + 0.000001 ? (prf_h - prf_ph) / (play_position - prf_pt) : 0;
   prf_go = !prf_on || prf_d || prf_dw || prf_nx;
@@ -6195,6 +6244,11 @@ sm_rd && mc_ver != 14 ? (strcpy(#tt_msg, "saved by an older ReaScratch: its stat
   // ((⚪193) LOAD / LOAD replace on any channel (CV [260] / [261]), the same way; a state saved before has none: the preset's
   !sm_rd || file_avail(0) > 0 ? (file_mem(0, CV + 260, 2); sz_i = 260; loop(2, CV[sz_i] = CV[sz_i] == CV[sz_i] ? max(-1, min(2047, floor(CV[sz_i] + 0.5))) : -1; sz_i += 1))
                              : (CV[260] = CV[261] = -1; pid = p_old(slider1); dk = pid & 1 ? 2 : 1; pid > 0 ? ld_def());
+  // ((⚪225) the FLIP button (CV [262]) and the flip itself, the same way; a state saved before has none: the preset's
+  // button, not flipped
+  !sm_rd || file_avail(0) > 0 ? (file_mem(0, CV + 262, 1); CV[262] = CV[262] == CV[262] ? max(-1, min(2047, floor(CV[262] + 0.5))) : -1)
+                             : (CV[262] = -1; pid = p_old(slider1); dk = pid & 1 ? 2 : 1; pid > 0 ? hf_def());
+  !sm_rd || file_avail(0) > 0 ? (file_var(0, hflip); hflip = hflip > 0.5) : hflip = 0;
   // a project just opened with a preset: @slider ran the preset before this read (as when the settings were sliders:
   // the preset's values stand over the saved ones); then @block applies them
   sm_rd ? (pr_fresh ? preset_run(); pr_fresh = 0; ap_req = 1);
@@ -7415,7 +7469,7 @@ function wz_finish(st) local(r, h, c, n, k3, mode, i, t, v) (
 );
 function wz_go(k) ( wz_k = k; wz_def(k); wz_reset(); );
 function wz_start() local(i, s) (
-  i = 0; loop(136, s = (str_getchar(WZ_CTL, 3 * i) - 48) * 100 + (str_getchar(WZ_CTL, 3 * i + 1) - 48) * 10 + str_getchar(WZ_CTL, 3 * i + 2) - 48;
+  i = 0; loop(137, s = (str_getchar(WZ_CTL, 3 * i) - 48) * 100 + (str_getchar(WZ_CTL, 3 * i + 1) - 48) * 10 + str_getchar(WZ_CTL, 3 * i + 2) - 48;
     WZ_SNAP[s] = sv(s); i += 1);
   WZ_SNAP[6] = CV[6]; WZ_SNAP[7] = CV[7]; WZ_SNAP[47] = CV[47]; WZ_SNAP[118] = CV[118];
   wz_base = slider1; memset(WZ_RES, 0, 24 * WZ_STEPS); memset(WZ_RAW, -1, 72 * WZ_STEPS);
@@ -7462,7 +7516,7 @@ function wz_save() local(i, n, s, v, k, r, j) (
   sprintf(#wz_t1, "compared_with = %s\n", g_pname_w(wz_base)); wz_out(#wz_t1);
   wz_out("# controller settings: measured on the Learn tab, the rest from the preset compared with\n");
   i = 0;
-  loop(136,
+  loop(137,
     s = (str_getchar(WZ_CTL, 3 * i) - 48) * 100 + (str_getchar(WZ_CTL, 3 * i + 1) - 48) * 10 + str_getchar(WZ_CTL, 3 * i + 2) - 48;
     v = wz_meas(s);
     v = v > -1000 ? v : WZ_SNAP[s];
@@ -7677,6 +7731,7 @@ function g_keys_sheet() local(x, y, w, h) (
   g_kr("9 / 0", "volume fader -10 / +10 %");
   g_kr("H / N", "headphones (cue) / metronome on / off");   // ⚪191
   g_kr("V / Shift+V", "video FX on / off / amount");
+  g_kr("F", "picture flipped left-right on / off");   // ⚪225
   g_ky += 5; g_kh("Mouse");
   g_kr("drag", "lower waveform / record = scratch");
   g_kr("", "upper waveform = search");
@@ -7727,6 +7782,7 @@ dp_n > 0 ? (
 );
 gfx_setimgdim(20, g_W, g_H); gfx_dest = 20;
 g_click = (mouse_cap & 1) && !(g_prevcap & 1);
+g_click && rk_lent ? gmem[442] += 1;   // (2026-11-30) clicked here: the rack gives the DEVICE section back
 g_release = !(mouse_cap & 1) && (g_prevcap & 1);
 g_rclick = (mouse_cap & 2) && !(g_prevcap & 2);
 !(mouse_cap & 1) ? g_drag = 0;
@@ -7767,6 +7823,8 @@ while ((g_ch = gfx_getchar()) > 0) ( g_ps_on ? g_ps_key(g_ch) : g_bpe ? g_bpe_ke
   g_ch == 'p' || g_ch == 'P' ? gmem[slider76 == 2 ? 371 : 370] += 1;
   // (⚪191) N = the metronome on / off (see mt_on)
   g_ch == 'n' || g_ch == 'N' ? mt_toggle();
+  // (⚪225) F = this deck's picture flipped left-right on / off
+  g_ch == 'f' || g_ch == 'F' ? hf_toggle();
   // ⚪82: L = CUE LOOP on / off, Shift+L = a loop here on / off (as the loop knob's push), J / K = the loop half / double
   g_ch == 'l' ? cl_set(!slider179);
   g_ch == 'L' ? gq_push(8, 0);
@@ -8504,6 +8562,16 @@ g_page == 0 ? (
   g_sm_btns(g_smx2, g_H - 27);
   g_keys_close ? g_keys = 0;
   g_xfw = 100; g_xfx = g_fl(g_sm_x - 10 - g_xfw, g_xfw); g_xfy = g_H - 17;
+  // (⚪225) 'flip': this deck's picture flipped left-right (lit while on; as the F key), left of the crossfader
+  g_hfw = 30; g_hfx = g_fl(g_sm_x - 10 - g_xfw - 6 - g_hfw, g_hfw);
+  g_hfdn = hflip || (g_press == -30 && g_inside(g_hfx, g_H - 27, g_hfw, 20));
+  g_flat = 1; g_block(g_hfx, g_H - 27, g_hfw, 20, 1, g_hfdn ? 0.15 : 0.45, g_hfdn ? 0.5 : 1.0, g_hfdn); g_flat = 0;
+  gfx_setfont(1); hflip ? g_led_col() : g_grey(0.10); g_ctext("flip", g_hfx + g_hfw / 2, g_H - 25);
+  g_inside(g_hfx, g_H - 27, g_hfw, 20) ? (
+    g_hover_val = ""; g_hover_help = hflip ? "the picture is flipped left-right - click (or F) = as it comes" : "flip the picture left-right (F)";
+    g_click ? g_press = -30;
+    g_release && g_press == -30 ? hf_toggle();
+  );
   g_inside(g_xfx, g_H - 27, g_xfw, 20) ? (
     g_hover_val = ""; g_hover_help = slider33 == 0 ? "crossfader: off for this deck (setup > Crossfader)" :
       sprintf(#g_xfh, "crossfader (MIDI): this deck is on the %s, its sound %d%%", slider33 == 1 ? "left (A)" : "right (B)", floor(xf_goal * 100 + 0.5));
@@ -8557,7 +8625,7 @@ g_page == 0 ? (
       xfm_mid = 0;
     );
   );
-  g_fittext(#g_bot, g_mr ? g_smx2 + SM_N * 22 - 2 + 8 + g_xfw + 10 : 24, g_H - 24, g_sm_x - 8 - 24 - g_xfw - 10);
+  g_fittext(#g_bot, g_mr ? g_smx2 + SM_N * 22 - 2 + 8 + g_xfw + 10 + g_hfw + 6 : 24, g_H - 24, g_sm_x - 8 - 24 - g_xfw - 10 - g_hfw - 6);
 ) : (
   // ---- setup page: plain form, one colour per group; jog / touch & buttons on two coloured tabs
   g_grey(0.83); gfx_rect(17, 45, g_W - 34, g_H - 44 - 38);

@@ -151,6 +151,7 @@ Turning everything off or stopping:
 - **Turn all effects off for a moment** (while held; the filter stays): `BANK` on the APC40 (both decks), `SHIFT` + the FX ON bar on the Buddy (that deck)
 - **Freeze** (while held, sound and picture stop where they are and the same grain keeps sounding): `CLIP STOP` (columns 1 and 5) on the APC40, `SHIFT` + CUE on the Buddy, the `X` key. On release, with SLIP on it continues from where the track would have been; with SLIP off, from where it stopped
 - **Hide only the picture** (the sound stays): `SHIFT` + `ACTIVATOR` on the APC40, `SHIFT` + the headphone CUE on the Buddy
+- **Flip the picture left-right** (each deck; toggles at each press): `REC ARM` of column 4 (8) on the APC40 mkII, `SHIFT` + the mode button (`PERFORMANCE MODES`) on the Buddy, the `F` key, and `flip` in the bottom strip. The setting is saved with the project
 
 ---
 

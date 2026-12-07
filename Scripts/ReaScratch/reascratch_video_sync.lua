@@ -60,6 +60,19 @@ local evA, evB, ev_next, engB, fxEB = {}, {}, 0, nil, nil
 local ap_seen   -- (⚪215) the MIDI inputs seen at the last look (nil until the first)
 local pt_seen = nil   -- (⚪115) the pattern pads: the ExtState seen last (written again when it changes)
 local TL = {}   -- (⚪111) L.tempo_lead's counters
+-- ((⚪222) a stutter after the deck (TIME-1 stutter (deck sync), not part of the kit): while it delays the deck's sound
+-- it writes the frame heard (s on the timeline) to gmem [14000640 + 32 x (deck - 1) + 1], [+2] = on, and counts [+0]
+-- each block; the video shows that frame instead of the head. Nothing changes without it (or 0.25 s after it stops)
+local stut = { {}, {} }
+local function stutter_frame(d)
+  local b, now = 14000640 + 32 * (d - 1), reaper.time_precise()
+  local s, n = stut[d], reaper.gmem_read(14000640 + 32 * (d - 1))
+  if n ~= s.n then s.n, s.t = n, now end
+  if s.t and now - s.t < 0.25 and reaper.gmem_read(b + 2) > 0 then
+    local f = reaper.gmem_read(b + 1)
+    if f >= 0 then return f end
+  end
+end
 
 -- crossfader cut: while the JSFX's crossfader gain is below half, the "video" track is muted (the video
 -- window shows black). Only a mute this script set is undone, so a hand-set mute is left alone.
@@ -90,14 +103,14 @@ end
 -- (29 = deck B's slot has video / which, 49 = a LOAD or a slot menu change counted by reascratch_browser.lua: both redraw a
 -- standing picture, ⚪78: a sound-only slot loaded into a stopped deck kept the last picture)
 -- (32-35 = the decks' picture fade and filter tilt, ⚪91; 372 / 373 = the Media Explorer preview's deck and picture, ⚪188)
-local PIC = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 13, 20, 21, 23, 27, 28, 29, 32, 33, 34, 35, 49, 76, 77, 78, 79, 80, 81,
+local PIC = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 13, 20, 21, 23, 27, 28, 29, 32, 33, 34, 35, 36, 37, 49, 76, 77, 78, 79, 80, 81,
   82, 83, 84, 85, 86, 87, 88, 89, 91, 92, 93, 94, 95, 96, 97, 98, 102, 103, 121, 122, 123, 124,
   126, 127, 131, 132, 133, 136, 137, 138, 139, 140, 141, 142, 143, 170, 171, 172, 173, 174, 175, 176, 177, 188, 241, 242,
-  243, 270, 271, 273, 274, 275, 276, 372, 373 }   -- (82-89 / 91-98 = the FX knobs, ⚪94; 102 / 103 the Strobe step, ⚪101; 121-124 the Tint's colours, ⚪114)
+  243, 270, 271, 273, 274, 275, 276, 372, 373, 411, 412, 413, 414, 415 }   -- (82-89 / 91-98 = the FX knobs, ⚪94; 102 / 103 the Strobe step, ⚪101; 121-124 the Tint's colours, ⚪114)
 -- ((⚪156, user's report 2026-10-13: the VHS knob did nothing to a standing picture) every value the deck mix reads that
 -- changes a standing picture: the VHS knobs [126] [127], the camera moves [131-133], the LFOs [136-141], the transition
 -- [142] [143], TOUCH FX row 2 [170-177], the blend + transition switch [188], the helper's FX boost [241], the master
--- fader [242], the blackout [243], the pictures cleared [270] [271], the VHS colour [273] [274] (⚪158), its on-screen text [275] [276] (⚪160). The developer's consistency check compares this list with the deck mix's reads
+-- fader [242], the blackout [243], the pictures cleared [270] [271], the VHS colour [273] [274] (⚪158), its on-screen text [275] [276] (⚪160), the decks' left-right flip [36] [37] (⚪225), the scene eye's on and its blends [411..415] (⚪224; not its heartbeat [410], it moves every audio block). The developer's consistency check compares this list with the deck mix's reads
 local NUDGE = 0.001
 local met_seen, rec_seen                          -- the metronome / record request counters seen (⚪91)
 local sav_seen                                    -- (2026-10-13) the project save requests seen (APC40 SESSION)
@@ -338,7 +351,8 @@ local function follow_b(cur)
   -- (⚪100) at least half a frame into the video: with deck B's head at 0 the cursor stood right on the item's left edge
   -- and REAPER handed no frame of it while both decks stood still (user's report 2026-10-09: B black after a restart;
   -- in the user's REAPER the deck mix said "no frame of B" until the item was moved half a frame earlier)
-  local head = math.max(reaper.TrackFX_GetParam(trB, fxB, PB_POS), frame_s * 0.5)
+  local sfB = stutter_frame(2)   -- ((⚪222) the frame heard through the stutter, in the slot's video)
+  local head = math.max(sfB and sfB - L.slot_start(slot) or reaper.TrackFX_GetParam(trB, fxB, PB_POS), frame_s * 0.5)
   -- ((⚪157, user's choice 2026-10-13) past the video's end (the rest a loop plays after the sample) its last frame stays
   local src = not loop and reaper.GetMediaItemTake_Source(vtake)
   local sl = src and reaper.GetMediaSourceLength(src) or 0
@@ -666,7 +680,7 @@ local function tick()
     -- ((⚪156) the rate changes the frame at the cursor: a standing picture drawn again (pic_last = nil -> a redraw)
     if L.take_name(tk) == L.LOOP_NAME then reaper.SetMediaItemTakeInfo_Value(tk, "D_PLAYRATE", L.loop_rate(turnA)); reaper.UpdateItemInProject(it); pic_last = nil end
   end
-  local pos = reaper.TrackFX_GetParam(tr, fx, P_POS) + L.slot_start(slot)
+  local pos = stutter_frame(1) or reaper.TrackFX_GetParam(tr, fx, P_POS) + L.slot_start(slot)   -- ((⚪222) the stutter's frame)
   -- (⚪102, user's report 2026-10-09: when the Matsuken video ended and looped to its start, Wario showed for a moment)
   -- the cursor kept half a frame inside deck A's item: past its end (or right on its start) the "video" track has no
   -- item at the cursor, REAPER does not run the deck mix there and shows the track above (deck B's view) as it is

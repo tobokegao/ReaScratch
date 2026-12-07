@@ -108,6 +108,7 @@ options:gmem=ReaScratch_video
 //   slider81: Perf FX boost (the helper APC40, deck A; -2 = none)
 //   slider82: Perf master level (the helper APC40, deck A; -2 = none)
 //   slider83: Perf blackout (the helper APC40, deck A; -2 = none)
+//   slider84: Perf picture flip (⚪225: the deck's picture mirrored left-right; -2 = none)
 slider1:1<1,2,1>-Deck (1 = A, 2 = B)
 slider2:-1<-1,1,1>-Perf transport (1 play, 0 stop)
 slider3:-1<-1,3600,0.000001>-Perf head (s)
@@ -191,10 +192,11 @@ slider80:-2<-2,1,1>-Perf picture mute
 slider81:-2<-2,1,0.0001>-Perf FX boost
 slider82:-2<-2,1,0.0001>-Perf master level
 slider83:-2<-2,1,1>-Perf blackout
+slider84:-2<-2,1,1>-Perf picture flip
 
 @init
 ext_noinit = 1;
-PL_N = 82;   // lanes (sliders 2 .. PL_N + 1)
+PL_N = 83;   // lanes (sliders 2 .. PL_N + 1)
 // the window's table (@gfx): each lane's short name (string 100 + slider) and its "none" mark (pg_lo[slider]),
 // made from the slider lines (tools/check.py compares them, #15)
 function pg_nm(n, lo, s) ( strcpy(100 + n, s); pg_lo[n] = lo; );
@@ -281,6 +283,7 @@ pg_nm(80, -2, "picture mute");
 pg_nm(81, -2, "FX boost");
 pg_nm(82, -2, "master level");
 pg_nm(83, -2, "blackout");
+pg_nm(84, -2, "picture flip");
 
 @block
 pl_b = 14000000 + (slider1 == 2 ? 256 : 0);

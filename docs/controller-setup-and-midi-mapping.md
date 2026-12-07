@@ -364,7 +364,7 @@ Same mapping as the mkI, laid out differently (the mkI's `TRACK CONTROL` knobs a
 14. **ACTIVATOR**: Mute (with SHIFT, picture only)
 15. **CROSSFADER A/B**: Crossfader assign (A / B)
 16. **SOLO**: Headphone Cue
-17. **REC ARM**: LOAD (with SHIFT, replace). `REC ARM` of column 2 (6) previews (the same as the `P` key; it lights while previewing), and `REC ARM` of column 3 (7) turns the metronome on/off (the same as the `N` key; it lights while on)
+17. **REC ARM**: LOAD (with SHIFT, replace). `REC ARM` of column 2 (6) previews (the same as the `P` key; it lights while previewing). `REC ARM` of column 3 (7) turns the metronome on/off (the same as the `N` key; it lights while on), and `REC ARM` of column 4 (8) toggles the left-right flip of the picture (the same as the `F` key)
 18. **CUE LEVEL**: Headphone Cue mix
 19. **Track fader 1 (5)**: Amount of the video effects applied to the sound
 20. **Track faders 2–4 (6–8)**: Echo, bitcrusher, vibrato
@@ -2237,7 +2237,7 @@ Controls without a number (IN/CUE, OUT, DELETE, MEMORY, SLIP, DIRECTION, TRACK S
 2. **LOOP knob**: Turn = length, press = loop (with SHIFT, move 1 beat / reloop)
 3. **Tempo fader**: Bottom = +
 4. **Pads**: Eight pads for the current mode. Starts in `HOT CUE` when the project opens. There is no mode for choosing samples (use the `F1`–`F8` keys or the `1`–`8` buttons at the bottom of the screen)
-5. **PERFORMANCE MODES (the mode button)**: Hold it and press the pad with the mode's label to choose one of 8 modes (the `SAMPLER` label = FILTER TYPE, the `NEURAL MIX` label = PITCH PLAY, the `LOOPER` label = NEURAL MIX; see [“Pad modes”](pad-modes-loops-filter-and-effects.md#pad-modes) above)
+5. **PERFORMANCE MODES (the mode button)**: Hold it and press the pad with the mode's label to choose one of 8 modes (the `SAMPLER` label = FILTER TYPE, the `NEURAL MIX` label = PITCH PLAY, the `LOOPER` label = NEURAL MIX; see [“Pad modes”](pad-modes-loops-filter-and-effects.md#pad-modes) above). With SHIFT held, it toggles the left-right flip of the picture (the same as the `F` key)
 6. **SYNC**: With SHIFT, changes the tempo range
 7. **CUE**: With SHIFT, freeze
 8. **PLAY**: With SHIFT, plays / stops both decks at once

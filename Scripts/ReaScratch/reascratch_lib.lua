@@ -3101,6 +3101,7 @@ M.PF_LANES = {
   { label = "Perf FX boost", tol = 0.001 },
   { label = "Perf master level", tol = 0.001 },
   { label = "Perf blackout", sq = true },
+  { label = "Perf picture flip", sq = true },   -- (⚪225)
 }
 M.PF_EV_LEN = 0.03   -- an event's step on its lane (s): over one block (23 ms at 1024 / 44.1 kHz), the playback reads one value a block
 function M.perf_lanes_on() return reaper.GetExtState("ReaScratch", "perf_lanes") ~= "off" end

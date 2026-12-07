@@ -99,6 +99,7 @@ Open the JSFX window (the [FX] button of `scratch engine`) and play there.
   - `9` / `0`: this deck's volume fader down / up by 10% (volume and picture strength; same job as a channel fader)
   - `H`: this deck on headphones (Cue) on/off (same as clicking the `phones` lamp)
   - `N`: the metronome on/off (same as clicking the window in the record's corner; see [“Listening to a metronome while you play”](listening-to-a-metronome-while-you-play.md))
+  - `F`: toggles the left-right flip of this deck's picture (the same as `flip` in the bottom strip)
   - `P`: preview the file chosen in the Media Explorer (sound in the headphones only, picture only in this deck's record). Press again to stop ([“Previewing a Media Explorer file (P key)”](#previewing-a-media-explorer-file-p-key))
   - `V`: this deck's video effect on/off (same as FX ON on the Buddy; returns to the amount before it was turned off). `Shift`+`V`: cycle the amount 25% → 50% → 75% → 100%. Choose the effect type on the setup `FX` tab
 

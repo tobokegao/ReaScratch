@@ -21,7 +21,8 @@
 // trails and still-picture history are let go (deck B also by [29], the video sync script's; never written: nothing is
 // let go). (⚪179) Also read, explained where they are used: [32] / [33] picture fade, [34] / [35] filter tilt, [126] /
 // [127], [142] / [143] the crossfader's place and end, [170..177] the TOUCH FX second rows, [188], [241..243],
-// [273..276], [372] / [373] (⚪188). Written here: the label pictures at 9000000 / 9010000 and the preview's at 9020000 (see PVN below).
+// [273..276], [372] / [373] (⚪188), (⚪225) [36] / [37] = deck A / B picture flipped left-right (1). Written here: the label pictures at 9000000 / 9010000 and the preview's at 9020000 (see PVN below).
+// (⚪224) [410..421] = the scene eye (the blend by deck B's picture itself; see "the scene eye" below).
 // A deck's effect is drawn only while the deck shows.
 //@gmem=ReaScratch_video
 //@param1:redraw 'redraw (the video sync script)' 0 0 1 0.5 0.001
@@ -51,7 +52,7 @@ function pv_take(pv_in, pv_w, pv_h, pv_o) local(pv_s, pv_x0, pv_y0, pv_i, pv_j, 
     pv_i = 0;
     loop(PVN,
       pv_r = pv_g = pv_b = 0;
-      gfx_getpixel(pv_in, pv_x0 + (pv_i + 0.5) * pv_s / PVN, pv_y0 + (pv_j + 0.5) * pv_s / PVN, pv_r, pv_g, pv_b);
+      gfx_getpixel(pv_in, pv_x0 + (pv_mx ? PVN - pv_i - 0.5 : pv_i + 0.5) * pv_s / PVN, pv_y0 + (pv_j + 0.5) * pv_s / PVN, pv_r, pv_g, pv_b);
       gmem[pv_o + pv_j * PVN + pv_i] = floor(max(0, min(255, pv_r))) * 65536 + floor(max(0, min(255, pv_g))) * 256 + floor(max(0, min(255, pv_b)));
       pv_i += 1;
     );
@@ -101,6 +102,7 @@ cA = xf < 0.5 ? 1 - 2 * xf : 0;
 cY = xf < 0.5 ? 2 * xf : 2 - 2 * xf;
 cB = xf < 0.5 ? 0 : 2 * xf - 1;
 cA *= vis; cY *= vis; cB *= vis;
+ey_m = m; ey_cA = cA; ey_cY = cY; ey_cB = cB;   // (⚪224) as they are before the fold below: the scene eye may choose another blend
 m == 0 ? (cA += cY * 0.5; cB += cY * 0.5; cY = 0);   // plain mix = straight crossfade
 // ((⚪116) a transition: between the ends only its picture (T), at the ends the deck there
 m >= 9 ? (cY = xf > 0.0001 && xf < 0.9999 ? vis : 0; cA = xf <= 0.0001 ? vis : 0; cB = xf >= 0.9999 ? vis : 0);
@@ -1169,7 +1171,10 @@ function fx_any(o, o2, o3, slot) local(t, i, r) (
 );
 VN_ALL = 15;
 shA = cA > 0 || cY > 0 || fx_any(10, 76, 82, 0); shB = cB > 0 || cY > 0 || fx_any(20, 79, 91, 1);
-!shA && okA ? pv_take(inA, wA, hA, 9000000);   // (⚪174: hidden, no effect: the picture as it comes; input 0 is still deck A's own picture here)
+// (⚪225) [36] / [37] = deck A / B flipped left-right (the JSFX's flip button, F key, controller): the deck's picture is
+// mirrored before its trails and effects (below); a hidden deck's label is read mirrored (pv_mx)
+hfA = gmem[36] > 0.5; hfB = gmem[37] > 0.5;
+pv_mx = hfA; !shA && okA ? pv_take(inA, wA, hA, 9000000); pv_mx = 0;   // (⚪174: hidden, no effect: the picture as it comes; input 0 is still deck A's own picture here)
 shA ? (clear(imA); okA ? put(inA, 1, 0));
 // deck B's picture: kept from the last frame REAPER handed over. While deck B stands still and deck A moves, the sync
 // script moves the "video B view" item every frame and REAPER often has no frame for it -> okB = 0, and B flashed
@@ -1188,7 +1193,49 @@ okB && BKEEP > 0 && gmem[26] ? (clear(BKEEP); put(inB, 1, 0); hasBK = 1);       
 // start with both decks stopped (user's report 2026-10-09)
 okB && BKEEP > 0 && !gmem[26] && (!hasBK || (hasBK == 2 && !gmem[16])) ? (clear(BKEEP); put(inB, 1, 0); hasBK = 2);
 shB ? (clear(imB); hasBK && !gmem[26] ? cp(imB, BKEEP) : okB ? put(inB, 1, 0));  // standing: the kept one (if any yet)
-!shB ? (hasBK && !gmem[26] && BKEEP > 0 ? pv_take(BKEEP, W, H, 9010000) : okB ? pv_take(inB, wB, hB, 9010000));   // (⚪174, as deck A's above)
+pv_mx = hfB; !shB ? (hasBK && !gmem[26] && BKEEP > 0 ? pv_take(BKEEP, W, H, 9010000) : okB ? pv_take(inB, wB, hB, 9010000)); pv_mx = 0;   // (⚪174, as deck A's above)
+// (⚪224, the user's request 2026-11-11: "a version that switches by looking at the picture itself") the scene eye: the
+// blend (0 .. 8) by the kind of picture deck B shows in this very frame, in place of deck A's Video blend ([2]). A blend
+// switched by deck B's head position (the Scene blend JSFX's table) missed the picture by -150 .. +133 ms at a cut (the
+// picture comes through REAPER's video engine, the blend through gmem), sometimes 0.2 .. 0.5 s: the wrong pair showed
+// (Luma key over a full bright picture). Here the frame that is drawn is the frame that is judged: no miss.
+// The kind from 16 x 9 points of deck B's picture before its effects (brightness 0..255 = (r + g + b) / 3):
+//   3 = black (mean under 16), 2 = dark sides (the mean of the left and right columns under 100: a figure on black),
+//   1 = white (more than 54 of the 144 points over 226: a white screen), 0 = anything else.
+// [410] = the asker's heartbeat (it counts up every audio block; the eye works only while it moved in the last 0.5 s, so a
+// removed or bypassed asker lets go), [411] = on, [412..415] = the blend for the kinds 0 .. 3. Written here: [416] = the
+// kind seen (-1 = not judged), [417] = the blend drawn, [418] = frames judged so far, [419..421] = the mean, the sides'
+// mean, the white points (for the asker's display and the tests). Only while a blend 0 .. 8 is chosen (a transition or a
+// camera move chosen by hand stays) and the crossfader is between the ends (at an end there is nothing to blend).
+!ey_ok ? (ey_ok = 1; ey_hb = gmem[410]; ey_t = -1);
+gmem[410] != ey_hb ? (ey_hb = gmem[410]; ey_t = t_draw0);
+okB ? (ey_w = wB; ey_h = hB);
+ey_k = -1;
+gmem[411] > 0.5 && ey_t >= 0 && t_draw0 - ey_t < 0.5 && ey_m <= 8 && ey_cY > 0 && shB ? (
+  // where deck B's picture lies in the working size (put keeps its aspect: bars at the sides are not the picture)
+  ey_s = ey_w > 0 && ey_h > 0 ? min(W / ey_w, H / ey_h) : 0;
+  ey_pw = ey_s > 0 ? min(W, ey_w * ey_s) : W; ey_ph = ey_s > 0 ? min(H, ey_h * ey_s) : H;
+  ey_x0 = (W - ey_pw) * 0.5; ey_y0 = (H - ey_ph) * 0.5;
+  ey_sum = ey_edge = ey_wh = 0;
+  ey_j = 0;
+  loop(9,
+    ey_i = 0;
+    loop(16,
+      ey_r = ey_g = ey_b = 0;
+      gfx_getpixel(imB, ey_x0 + (ey_i + 0.5) * ey_pw / 16, ey_y0 + (ey_j + 0.5) * ey_ph / 9, ey_r, ey_g, ey_b);
+      ey_l = (ey_r + ey_g + ey_b) / 3;
+      ey_sum += ey_l; ey_l > 226 ? ey_wh += 1; (ey_i == 0 || ey_i == 15) ? ey_edge += ey_l;
+      ey_i += 1;
+    );
+    ey_j += 1;
+  );
+  ey_k = ey_sum < 16 * 144 ? 3 : ey_edge < 100 * 18 ? 2 : ey_wh > 54 ? 1 : 0;
+  m = max(0, min(8, gmem[412 + ey_k] | 0));
+  cA = ey_cA; cY = ey_cY; cB = ey_cB;
+  m == 0 ? (cA += cY * 0.5; cB += cY * 0.5; cY = 0);   // (plain mix, as above)
+  gmem[417] = m; gmem[418] += 1; gmem[419] = ey_sum / 144; gmem[420] = ey_edge / 18; gmem[421] = ey_wh;
+);
+gmem[416] = ey_k;
 // a deck's own FX, then (⚪92 / ⚪93) its faders' sounds as video FX: [76..78] deck A / [79..81] B = echo -> Trails,
 // bitcrusher -> LoRez (the same FX as its own: the larger amount), vibrato -> the raster wave
 // (⚪94) and the FX knobs: [82..89] deck A / [91..98] B = Tint, Hue rotate, Invert, Threshold, Mirror, Kaleidoscope, Shift
@@ -1243,6 +1290,12 @@ function deck_fx(img, o, o2, o3, slot) local(t, i, l, lf) (
   l > 0 ? raster(img, l);
   FXA[11] > 0.001 ? vh_over(img, FXA[11], slot);
 );
+// (⚪225) the flip: the whole picture mirrored left-right (one copy into TMP1, then read back from its right edge)
+function hf_flip(img) (
+  TMP1 = iget(TMP1, W, H);
+  TMP1 > 0 ? (cp(TMP1, img); gfx_dest = img; gfx_mode = 0; gfx_a = 1; gfx_deltablit(TMP1, 0, 0, W, H, W - 1, 0, -1, 0, 0, 1, 0, 0));
+);
+shA && hfA ? hf_flip(imA); shB && hfB ? hf_flip(imB);
 vok = okA; shA ? (hist_upd(imA, 0, gmem[16]); deck_fx(imA, 10, 76, 82, 0));
 vok = okB || (hasBK && !gmem[26]); shB ? (hist_upd(imB, 1, gmem[26]); deck_fx(imB, 20, 79, 91, 1));
 shA ? pv_take(imA, W, H, 9000000); shB ? pv_take(imB, W, H, 9010000);   // (⚪174: with its effects)
@@ -1272,13 +1325,15 @@ function bl_draw(dst, bm) (
     bm == 8 ? (gfx_mode = 0; gfx_a = 1;                             // chroma key (green); threshold 0.3 = REAPER's default
       gfx_keyedblit(imB, 0, 0, W, H, 0, 0, 5.7, -3, (th - 0.3) * 4, 1));
   ) : (
+    // ((found 2026-11-11) sand-like dots over the picture, more on a busy machine: gfx_evalrect runs the pixels on several
+    // threads and named variables are shared between them - only _1 .. _99 are a thread's own. ith / isoft are only read)
     ith = th; isoft = 1 / max(soft, 0.001);
-    strcpy(#bl, bm == 4 ? "y=x1<128?x1*x2*(2/255):255-(255-x1)*(255-x2)*(2/255);" :
-          bm == 5 ? "y=(255-2*x2)*x1*x1*(1/65025)+2*x2*x1*(1/255);" :
-          bm == 6 ? "y=x2<128?x1*x2*(2/255):255-(255-x1)*(255-x2)*(2/255);" :
-          "y=x1+(x2-x1)*k;");
-    strcpy(#key, bm == 7 ? "k=((0.299*s2r+0.587*s2g+0.114*s2b)*(1/255)-ith)*isoft; k=max(0,min(1,k));" : "");
-    sprintf(#code, "%s x1=sr;x2=s2r;%s r=y; x1=sg;x2=s2g;%s g=y; x1=sb;x2=s2b;%s b=y; a=255;", #key, #bl, #bl, #bl);
+    strcpy(#bl, bm == 4 ? "_3=_1<128?_1*_2*(2/255):255-(255-_1)*(255-_2)*(2/255);" :
+          bm == 5 ? "_3=(255-2*_2)*_1*_1*(1/65025)+2*_2*_1*(1/255);" :
+          bm == 6 ? "_3=_2<128?_1*_2*(2/255):255-(255-_1)*(255-_2)*(2/255);" :
+          "_3=_1+(_2-_1)*_4;");
+    strcpy(#key, bm == 7 ? "_4=((0.299*s2r+0.587*s2g+0.114*s2b)*(1/255)-ith)*isoft; _4=max(0,min(1,_4));" : "");
+    sprintf(#code, "%s _1=sr;_2=s2r;%s r=_3; _1=sg;_2=s2g;%s g=_3; _1=sb;_2=s2b;%s b=_3; a=255;", #key, #bl, #bl, #bl);
     gfx_dest = dst; gfx_evalrect(0, 0, W, H, #code, 0, imA, "", imB);
   );
   gfx_mode = 0; gfx_a = 1;

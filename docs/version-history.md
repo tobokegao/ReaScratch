@@ -6,6 +6,7 @@
 
 **Contents**
 
+- [0.7.8 (2026-12-08)](#078-2026-12-08)
 - [0.7.7 (2026-11-04)](#077-2026-11-04)
 - [0.7.6 (2026-10-26)](#076-2026-10-26)
 - [0.7.5 (2026-10-24)](#075-2026-10-24)
@@ -22,6 +23,11 @@
 - [0.1 (2026-10-02)](#01-2026-10-02)
 
 The main changes in each version, newest first.
+
+### 0.7.8 (2026-12-08)
+
+- Added a left-right flip of each deck's picture (the `F` key, `flip` in the bottom strip, or a MIDI button: `SHIFT` + the mode button on the Reloop Buddy, or `REC ARM` of columns 4 and 8 on the APC40 mkII). The flip state is saved with the project.
+- Fixed sand-like dots sometimes appearing over the picture when using the Overlay, Soft light, Hard light or Luma key blends (more common when the computer is busy).
 
 ### 0.7.7 (2026-11-04)
 
