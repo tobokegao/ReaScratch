@@ -12,6 +12,8 @@ DJコントローラーのジョグホイール（またはロータリーエン
 
 REAPER 7.x（WindowsとmacOS。macOSで動作を確かめたのは初期のバージョンだけ）単体で動作します。基本の機能には、追加の拡張機能や外部FFmpegの導入は不要です。LOADボタンなど一部の機能で使うものは、「セットアップ手順」の「用意するもの」を参照してください。
 
+**作り方とサポート**: 作者はとぼけがおです。コードと説明書は、Claude（Anthropic）を使って書いています。実機で確かめた機材と環境は「動作確認環境」にあります。セットアップが変える設定と削除の手順は「変更される設定と、ReaScratchの削除」にまとめています。不具合の連絡先: https://github.com/tobokegao/ReaScratch/issues
+
 ---
 
 ## 同梱ファイル一覧
@@ -142,6 +144,36 @@ ReaPackで入れる方法と、キットのフォルダを手でコピーする�
 | `LANES` | `reascratch_lanes.lua` | エンベロープの列を組ごとに出し入れします（「使う列だけを出す」） |
 | `TAKE` | `reascratch_take.lua` | 演奏の収録をオン／オフします。オンのあいだボタンが点灯します（「演奏を収録する」） |
 | `PERF PLAY` | `reascratch_perf_play.lua` | 演奏の再生モードをオン／オフします。オンのあいだボタンが点灯します（「演奏をREAPERの時間軸に記録して再生する」） |
+
+### 変更される設定と、ReaScratchの削除
+
+**プロジェクトの外で変わるもの**
+
+| 変わるもの | いつ | 内容 |
+|---|---|---|
+| `Scripts/__startup.lua` | 自動起動に「はい」と答えたとき | 動画同期を起動する数行を足します |
+| ツールバー3とウィンドウセット | ウィンドウ配置に「はい」と答えたとき | ReaScratchのボタンと配置を入れます |
+| `Limit scrub rate to 1.0x` | セットアップの実行時（SWS拡張が入っている場合） | オフにします（すべてのプロジェクトに効きます） |
+| アクションの一覧 | セットアップの実行時 | ReaScratchのスクリプトを登録します |
+| REAPERの設定フォルダの`Data` | 取り込みや収録のとき | 音声・収録・自作のプリセットなどを保存します |
+
+**裏で動くプログラム**
+
+- **明かりを消す補助（Windows）**: 動画同期は、PowerShellのスクリプト`reascratch_lights_off.ps1`を、ウィンドウを出さずに起動します。REAPERが閉じるのを待ち、コントローラーの明かりを消して終わります。
+- **動画の変換**: FFmpegがあるときは、変換のあいだだけFFmpegを起動します。
+- **通信**: ReaScratchのスクリプトには、インターネットと通信する処理はありません。使用状況の送信もしません。例外はmacOS用のHIDの橋渡しで、準備のスクリプトを初めて動かすときに、必要な部品をダウンロードします。
+
+**削除の手順**
+
+1. 残したいプロジェクトがあれば、先に書き出しておきます。削除すると、ReaScratchを使ったプロジェクトではデッキの音が出なくなります。
+2. `Options` > `Show REAPER resource path in explorer/finder`で設定フォルダを開き、手順7まで開いたままにします。その中の`Scripts/__startup.lua`をテキストエディターで開きます。`-- >>> ReaScratch autostart`の行から`-- <<< ReaScratch autostart`の行までを消して保存します。ほかの行は残します。
+3. ReaPackで入れた場合は、`Extensions` > `ReaPack` > `Browse packages...`で`ReaScratch`を右クリックし、`Uninstall`を選んで`Apply`をクリックします。次に、どちらの方法で入れた場合も、アクションの一覧で`reascratch`を検索し、残ったスクリプトを選んで`Delete`で消します。
+4. `Preferences`の`Scrub/Jog`で`Limit scrub rate to 1.0x`にチェックを入れ直します（もともとオフだった場合は不要です）。
+5. ツールバー3を右クリックし、`Customize toolbar...`でReaScratchのボタンを消します。入れ替える前の内容の控えがある場合は、代わりに「REAPERとPC」の手順で戻します。ウィンドウセット「ReaScratch」は、残っていても読み込まなければ何も起きません。
+6. REAPERを閉じます。設定フォルダに次のものが残っていれば消します: `Effects/ReaScratch`、`Scripts/ReaScratch`、`Data/ReaScratch`、`ProjectTemplates/ReaScratch.RPP`。`HID bridge`フォルダを使っていた場合は、それも消します（macOSでダウンロードした部品も中に入っています）。
+7. 取り込んだ音声や収録も不要なら、`Data`の中の、名前が`ReaScratch_`で始まるフォルダとファイルを消します。**自作のプリセットやパターンも消えます**。設定フォルダの直下にある`ReaScratch_`で始まるファイルも消せます。
+
+元の動画と、その隣に作られた変換後の動画は、この手順では消えません。
 
 ---
 

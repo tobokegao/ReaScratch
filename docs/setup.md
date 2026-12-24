@@ -10,6 +10,7 @@
 - [1. Copy the files](#1-copy-the-files)
 - [2. Initial setup](#2-initial-setup)
 - [ReaScratch buttons (toolbar 3)](#reascratch-buttons-toolbar-3)
+- [What ReaScratch changes, and how to remove it](#what-reascratch-changes-and-how-to-remove-it)
 
 ### What you need
 
@@ -95,6 +96,36 @@ If you answer Yes to the window layout prompt, the following 11 buttons appear a
 | `LANES` | `reascratch_lanes.lua` | Shows or hides the envelope lanes by group ([“Showing only the lanes you use”](scratching-from-envelopes-patterns.md#showing-only-the-lanes-you-use)) |
 | `TAKE` | `reascratch_take.lua` | Turns performance capturing on / off. The button is lit while on ([“Capturing a performance”](scratching-from-envelopes-patterns.md#capturing-a-performance)) |
 | `PERF PLAY` | `reascratch_perf_play.lua` | Turns “play the performance” on / off. The button is lit while on ([“Recording and playing a performance on REAPER's timeline”](scratching-from-envelopes-patterns.md#recording-and-playing-a-performance-on-reapers-timeline)) |
+
+### What ReaScratch changes, and how to remove it
+
+**What changes outside your projects**
+
+| What | When | Details |
+|---|---|---|
+| `Scripts/__startup.lua` | You answer Yes to the autostart prompt | A few lines that start the video sync are added |
+| Toolbar 3 and a window set | You answer Yes to the window layout prompt | ReaScratch's buttons and layout are put in |
+| `Limit scrub rate to 1.0x` | You run setup (with the SWS extension installed) | Turned off (for all projects) |
+| The action list | You run setup | ReaScratch's scripts are registered |
+| `Data` in REAPER's resource folder | You import or capture | Audio, captures, your own presets and so on are saved there |
+
+**Programs that run in the background**
+
+- **The light-off helper (Windows)**: the video sync starts a PowerShell script, `reascratch_lights_off.ps1`, without showing a window. It waits for REAPER to close, turns the controller's lights off and ends.
+- **Video conversion**: if FFmpeg is on the PC, it is started for as long as a conversion takes.
+- **Network**: ReaScratch's scripts contain nothing that connects to the internet, and no usage data is sent. The one exception is the HID bridge for macOS: its scripts download the parts they need the first time you run them.
+
+**How to remove it**
+
+1. Render any project you want to keep first. Once ReaScratch is removed, the decks in projects that use it make no sound.
+2. Open REAPER's resource folder with `Options` > `Show REAPER resource path in explorer/finder`, and leave it open until step 7. Open `Scripts/__startup.lua` there in a text editor, delete everything from the line `-- >>> ReaScratch autostart` to the line `-- <<< ReaScratch autostart`, and save. Keep the other lines.
+3. If you installed with ReaPack, right-click `ReaScratch` in `Extensions` > `ReaPack` > `Browse packages...`, choose `Uninstall` and click `Apply`. Then, however you installed it, search for `reascratch` in the action list, select each script that is left and click `Delete`.
+4. Tick `Limit scrub rate to 1.0x` again on the `Scrub/Jog` page of `Preferences` (skip this if it was off before you ran setup).
+5. Right-click toolbar 3 and remove ReaScratch's buttons with `Customize toolbar...`. If setup kept a copy of what was there before, restore that instead, as described under [“REAPER and the PC”](things-that-depend-on-your-setup.md#reaper-and-the-pc). The window set “ReaScratch” does nothing unless you load it, so it can stay.
+6. Close REAPER. In the resource folder, delete these if they are still there: `Effects/ReaScratch`, `Scripts/ReaScratch`, `Data/ReaScratch` and `ProjectTemplates/ReaScratch.RPP`. If you used the `HID bridge` folder, delete it too (on macOS, the downloaded parts are inside it).
+7. If you do not need the imported audio and captures either, delete the folders and files in `Data` whose names start with `ReaScratch_`. **This also deletes presets and patterns you made.** Files starting with `ReaScratch_` directly in the resource folder can go too.
+
+Your original videos, and the converted ones made next to them, are not touched by these steps.
 
 ---
 

@@ -6,6 +6,8 @@ Turn the jog wheel of a DJ controller (or a rotary encoder or plain knob) to **s
 
 Runs on its own in REAPER 7.x on Windows or macOS (on macOS, only an early version of ReaScratch has been tested). The basic features need no extensions and no separate FFmpeg install (for what certain features such as the LOAD button require, see [“What you need”](docs/setup.md#what-you-need) under [“Setup”](docs/setup.md)).
 
+**How it is made, and support**: ReaScratch is made by tobokegao. The code and the manual are written with the help of Claude (Anthropic). The hardware and systems it has been tested on are listed under [“Tested environment”](docs/tested-environment.md). Please report problems on GitHub Issues (https://github.com/tobokegao/ReaScratch/issues). What setup changes in REAPER, and how to undo it, is under [“What ReaScratch changes, and how to remove it”](docs/setup.md#what-reascratch-changes-and-how-to-remove-it).
+
 **Try it in your browser first:** https://tobokegao.github.io/reascratch/play/  
 **Install with ReaPack:** Extensions > ReaPack > Import repositories, then add `https://github.com/tobokegao/ReaScratch/raw/main/index.xml`  
 **Download the kit:** https://github.com/tobokegao/ReaScratch/releases/latest
